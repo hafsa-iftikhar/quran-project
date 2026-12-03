@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import './Home.css'
 
@@ -23,8 +23,6 @@ const highlights = [
   },
 ]
 
-//////////////////////////////////// THIRD SECTION
-
 const showcaseBooks = [
   {
     id: 'book-1',
@@ -38,7 +36,6 @@ const showcaseBooks = [
     title: 'Slipcase Collector’s Edition',
     image: 'src/assets/images/book5.webp',
     link: '/products',
-    isTravelTarget: true,
   },
   {
     id: 'book-3',
@@ -66,7 +63,6 @@ const showcaseBooks = [
   },
 ]
 
-///////////////////////////////// FOURTH SECTION
 const featuredApps = [
   {
     id: 'app-1',
@@ -97,37 +93,9 @@ const featuredApps = [
   },
 ]
 
-const MOBILE_BREAKPOINT = 900
-
-function smoothStep(x) {
-  const t = Math.min(1, Math.max(0, x))
-  return t * t * (3 - 2 * t)
-}
-
 export default function Home() {
-  const heroSlotRef = useRef(null)
-  const dock2SlotRef = useRef(null)
-  const dock3SlotRef = useRef(null)
-  const section2Ref = useRef(null)
-  const section3Ref = useRef(null)
+  const pageRef = useRef(null)
   const catalogueGridRef = useRef(null)
-
-  const [isResponsiveScreen, setIsResponsiveScreen] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth <= MOBILE_BREAKPOINT : false
-  )
-  const [travelStyle, setTravelStyle] = useState(null)
-  const [dockStage, setDockStage] = useState('hero')
-  const [foldProgress, setFoldProgress] = useState(0)
-
-  const smoothStateRef = useRef({
-    x: null,
-    y: null,
-    width: null,
-    tiltY: 0,
-    fold: 0,
-    lastTime: null,
-    initialized: false,
-  })
 
   const scrollCatalogueBy = (direction) => {
     const grid = catalogueGridRef.current
@@ -140,158 +108,41 @@ export default function Home() {
   }
 
   useEffect(() => {
-    let rafId = null
+    const root = pageRef.current
+    if (!root) return
 
-    const stepMotion = (now) => {
-      const s = smoothStateRef.current
-      const dt = s.lastTime ? Math.min(0.05, (now - s.lastTime) / 1000) : 0.016
-      s.lastTime = now
+    const targets = Array.from(root.querySelectorAll('[data-reveal]'))
+    if (!targets.length) return
 
-      const smallScreen = window.innerWidth <= MOBILE_BREAKPOINT
-      setIsResponsiveScreen((prev) => (prev !== smallScreen ? smallScreen : prev))
+    const revealEl = (el) => {
+      el.classList.add('is-in-view')
+    }
 
-      if (smallScreen) {
-        s.initialized = false
-        s.fold = 1
-        setTravelStyle(null)
-        setFoldProgress(1)
-        setDockStage('hero')
-        rafId = requestAnimationFrame(stepMotion)
-        return
-      }
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(revealEl)
+      return
+    }
 
-      const followFactor = 1 - Math.exp(-9.5 * dt)
-      const foldFactor = 1 - Math.exp(-8.5 * dt)
-
-      const heroEl = heroSlotRef.current
-      const dock2El = dock2SlotRef.current
-      const dock3El = dock3SlotRef.current
-      const sec2El = section2Ref.current
-      const sec3El = section3Ref.current
-
-      if (!heroEl || !dock2El || !dock3El || !sec2El || !sec3El) {
-        rafId = requestAnimationFrame(stepMotion)
-        return
-      }
-
-      const viewportH = window.innerHeight || 800
-      const sec2Rect = sec2El.getBoundingClientRect()
-      const sec3Rect = sec3El.getBoundingClientRect()
-
-      const foldStart = viewportH * 0.95
-      const foldEnd = viewportH * 0.16
-      const targetFold = smoothStep((foldStart - sec2Rect.top) / (foldStart - foldEnd))
-      s.fold += (targetFold - s.fold) * foldFactor
-      setFoldProgress(s.fold)
-
-      const heroRect = heroEl.getBoundingClientRect()
-      const dock2Rect = dock2El.getBoundingClientRect()
-      const dock3Rect = dock3El.getBoundingClientRect()
-
-      const leg1Distance = Math.max(540, heroRect.height * 1.25)
-      const scrolledFromHero = Math.max(0, -heroRect.top)
-      const leg1T = smoothStep(scrolledFromHero / leg1Distance)
-
-      const leg2Start = viewportH * 0.92
-      const leg2End = viewportH * 0.44
-      const leg2T = smoothStep((leg2Start - dock3Rect.top) / (leg2Start - leg2End))
-
-      const heroCenter = {
-        x: heroRect.left + heroRect.width / 2,
-        y: heroRect.top + heroRect.height / 2,
-        w: Math.min(heroRect.width, 320),
-      }
-
-      const dock2Center = {
-        x: dock2Rect.left + dock2Rect.width / 2,
-        y: dock2Rect.top + dock2Rect.height / 2,
-        w: Math.min(dock2Rect.width * 0.84, 240),
-      }
-
-      const dock3Center = {
-        x: dock3Rect.left + dock3Rect.width / 2,
-        y: dock3Rect.top + dock3Rect.height / 2,
-        w: Math.max(110, dock3Rect.width * 0.84),
-      }
-
-      let desiredX = heroCenter.x
-      let desiredY = heroCenter.y
-      let desiredW = heroCenter.w
-      let desiredTilt = 0
-      let nextStage = 'hero'
-
-      if (leg1T <= 0.012) {
-        nextStage = 'hero'
-        desiredX = heroCenter.x
-        desiredY = heroCenter.y
-        desiredW = heroCenter.w
-        desiredTilt = 0
-      } else if (leg2T > 0.012 && leg2T < 0.985) {
-        nextStage = 'traveling'
-        desiredX = dock2Center.x + (dock3Center.x - dock2Center.x) * leg2T
-        desiredY = dock2Center.y + (dock3Center.y - dock2Center.y) * leg2T - Math.sin(leg2T * Math.PI) * 14
-        desiredW = dock2Center.w + (dock3Center.w - dock2Center.w) * leg2T
-        desiredTilt = Math.sin(leg2T * Math.PI) * 9
-      } else if (leg2T >= 0.985) {
-        nextStage = 'sec3'
-        desiredX = dock3Center.x
-        desiredY = dock3Center.y
-        desiredW = dock3Center.w
-        desiredTilt = 0
-      } else if (leg1T < 0.985) {
-        nextStage = 'traveling'
-        desiredX = heroCenter.x + (dock2Center.x - heroCenter.x) * leg1T
-        desiredY = heroCenter.y + (dock2Center.y - heroCenter.y) * leg1T - Math.sin(leg1T * Math.PI) * 16
-        desiredW = heroCenter.w + (dock2Center.w - heroCenter.w) * leg1T
-        desiredTilt = Math.sin(leg1T * Math.PI) * -9
-      } else {
-        nextStage = 'sec2'
-        desiredX = dock2Center.x
-        desiredY = dock2Center.y
-        desiredW = dock2Center.w
-        desiredTilt = 0
-      }
-
-      setDockStage(nextStage)
-
-      if (nextStage === 'traveling') {
-        if (!s.initialized) {
-          s.x = desiredX
-          s.y = desiredY
-          s.width = desiredW
-          s.tiltY = desiredTilt
-          s.initialized = true
-        } else {
-          s.x += (desiredX - s.x) * followFactor
-          s.y += (desiredY - s.y) * followFactor
-          s.width += (desiredW - s.width) * followFactor
-          s.tiltY += (desiredTilt - s.tiltY) * followFactor
-        }
-
-        setTravelStyle({
-          position: 'fixed',
-          left: `${s.x}px`,
-          top: `${s.y}px`,
-          width: `${s.width}px`,
-          transform: `translate(-50%, -50%) perspective(1200px) rotateY(${s.tiltY.toFixed(2)}deg)`,
-          zIndex: 40,
-          pointerEvents: 'none',
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            revealEl(entry.target)
+            observer.unobserve(entry.target)
+          }
         })
-      } else {
-        s.initialized = false
-        setTravelStyle(null)
+      },
+      {
+        root: null,
+        rootMargin: '0px 0px -14% 0px',
+        threshold: 0.14,
       }
+    )
 
-      rafId = requestAnimationFrame(stepMotion)
-    }
+    targets.forEach((el) => observer.observe(el))
 
-    rafId = requestAnimationFrame(stepMotion)
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId)
-    }
+    return () => observer.disconnect()
   }, [])
-
-  const isSettled = isResponsiveScreen || foldProgress >= 0.9
 
   const renderBookArtwork = (extraClass = '', showCorners = true) => (
     <div className={`book-pedestal ${extraClass}`}>
@@ -315,7 +166,7 @@ export default function Home() {
   )
 
   return (
-    <>
+    <div ref={pageRef} className="home-page-shell">
       {/* SECTION 1: HERO (Book on Left, Text on Right) */}
       <section className="book-hero book-hero--reversed" aria-label="Featured Edition">
         <div className="book-hero-overlay" />
@@ -326,14 +177,8 @@ export default function Home() {
         <div className="book-hero-inner book-hero-inner--book-left">
           <div className="book-hero-visual fade-up-item fade-up-2">
             <div className="book-ambient-glow" />
-            <div ref={heroSlotRef} className="book-slot-anchor">
-              <div
-                className={`book-slot-holder ${
-                  !isResponsiveScreen && dockStage !== 'hero' ? 'is-hidden-for-travel' : ''
-                }`}
-              >
-                {renderBookArtwork()}
-              </div>
+            <div className="book-slot-anchor">
+              {renderBookArtwork()}
             </div>
           </div>
 
@@ -388,26 +233,117 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Smooth Damped Traveling Book During Scroll (Desktop Only) */}
-      {!isResponsiveScreen && travelStyle && (
-        <div className="book-travel-flight" style={travelStyle} aria-hidden="true">
-          <div className="book-image-frame book-image-frame--travel">
-            <img
-              src="src/assets/images/mainpage.webp"
-              alt=""
-              className="book-hero-img"
-            />
+      {/***************** SLIDER SECTION *****************************/}
+      {/* CONTINUOUS LOOPING BROWN SLIDER WITH STAR ICONS */}
+      <section
+        id="edition-highlights-slider"
+        aria-label="Edition Highlights Slider"
+        className="edition-ribbon-section"
+      >
+        <div className="edition-ribbon-inner reveal-item reveal-from-up" data-reveal>
+          <div className="edition-ribbon-marquee">
+            <div className="edition-ribbon-track">
+              {/* SET 1 */}
+              <div className="edition-ribbon-slide">
+                <span className="edition-ribbon-text">Collector&apos;s Hardcover Slipcase</span>
+                <span className="edition-ribbon-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div className="edition-ribbon-slide">
+                <span className="edition-ribbon-text">Clear Modern English Translation</span>
+                <span className="edition-ribbon-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div className="edition-ribbon-slide">
+                <span className="edition-ribbon-text">Surah Context &amp; Thematic Guides</span>
+                <span className="edition-ribbon-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div className="edition-ribbon-slide">
+                <span className="edition-ribbon-text">Visual Appendices &amp; Study Notes</span>
+                <span className="edition-ribbon-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div className="edition-ribbon-slide">
+                <span className="edition-ribbon-text">Print, Mobile App, PDF &amp; Kindle</span>
+                <span className="edition-ribbon-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                  </svg>
+                </span>
+              </div>
+
+              {/* DUPLICATE SET FOR SEAMLESS INFINITE LOOP */}
+              <div className="edition-ribbon-slide" aria-hidden="true">
+                <span className="edition-ribbon-text">Collector&apos;s Hardcover Slipcase</span>
+                <span className="edition-ribbon-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div className="edition-ribbon-slide" aria-hidden="true">
+                <span className="edition-ribbon-text">Clear Modern English Translation</span>
+                <span className="edition-ribbon-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div className="edition-ribbon-slide" aria-hidden="true">
+                <span className="edition-ribbon-text">Surah Context &amp; Thematic Guides</span>
+                <span className="edition-ribbon-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div className="edition-ribbon-slide" aria-hidden="true">
+                <span className="edition-ribbon-text">Visual Appendices &amp; Study Notes</span>
+                <span className="edition-ribbon-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div className="edition-ribbon-slide" aria-hidden="true">
+                <span className="edition-ribbon-text">Print, Mobile App, PDF &amp; Kindle</span>
+                <span className="edition-ribbon-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                  </svg>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
-      )}
+      </section>
 
-      {/* SECTION 2: FOLD-DOWN WITH RIGHT-SIDE DOCKED BOOK BOX */}
+      {/* SECTION 2: INSIDE THE EDITION WITH STATIC RIGHT-SIDE BOOK IMAGE */}
       <section
-        ref={section2Ref}
         id="inside-edition"
         aria-label="Inside the Edition"
-        className={`fold-section ${isSettled ? 'is-settled' : ''}`}
-        style={{ '--fold': isResponsiveScreen ? 1 : foldProgress }}
+        className="fold-section"
       >
         <div className="fold-section-inner">
           <div className="fold-connector" aria-hidden="true">
@@ -417,11 +353,12 @@ export default function Home() {
           </div>
 
           <div className="fold-sheet">
-            <div className="fold-crease-shadow" aria-hidden="true" />
-
             <div className="fold-split-layout">
               <div className="fold-left-column">
-                <div className="fold-header">
+                <div
+                  className="fold-header reveal-item reveal-from-left"
+                  data-reveal
+                >
                   <p className="fold-eyebrow">Structured for Calm Study</p>
                   <h2 className="fold-title">
                     Thoughtful Architecture
@@ -430,8 +367,13 @@ export default function Home() {
                 </div>
 
                 <div className="fold-grid">
-                  {highlights.map((item) => (
-                    <article key={item.number} className="fold-card">
+                  {highlights.map((item, idx) => (
+                    <article
+                      key={item.number}
+                      className="fold-card reveal-item reveal-from-up"
+                      style={{ '--reveal-delay': `${idx * 110}ms` }}
+                      data-reveal
+                    >
                       <span className="fold-card-num">{item.number}</span>
                       <div className="fold-card-body">
                         <h3 className="fold-card-title">{item.title}</h3>
@@ -443,30 +385,16 @@ export default function Home() {
               </div>
 
               <aside
-                className={`fold-right-box ${!isResponsiveScreen && dockStage === 'sec2' ? 'is-docked' : ''}`}
+                className="fold-right-box reveal-item reveal-from-right"
+                style={{ '--reveal-delay': '140ms' }}
+                data-reveal
                 aria-label="Slipcase Edition Showcase"
               >
                 <div className="dock-box-inner">
                   <span className="dock-box-badge">Collector&apos;s Slipcase</span>
 
-                  <div className="fold-mobile-image">
-                    <img
-                      src="src/assets/images/mainpage.webp"
-                      alt="Collector's Slipcase Edition illustration"
-                      className="fold-mobile-img"
-                    />
-                  </div>
-
-                  <div ref={dock2SlotRef} className="dock-book-target">
-                    {!isResponsiveScreen && dockStage === 'sec2' ? (
-                      renderBookArtwork('book-pedestal--docked', false)
-                    ) : (
-                      !isResponsiveScreen && (
-                        <div className="dock-placeholder-line" aria-hidden="true">
-                          <span>Slipcase Edition</span>
-                        </div>
-                      )
-                    )}
+                  <div className="dock-book-target">
+                    {renderBookArtwork('book-pedestal--docked', false)}
                   </div>
 
                   <p className="dock-box-caption">
@@ -480,15 +408,16 @@ export default function Home() {
       </section>
 
       {/* SECTION 3: BOOK CATALOGUE SHOWCASE */}
-      {/* SECTION 3: BOOK CATALOGUE SHOWCASE */}
       <section
-        ref={section3Ref}
         id="featured-books"
         aria-label="Featured Books"
         className="catalogue-section"
       >
         <div className="catalogue-inner">
-          <div className="catalogue-header-row">
+          <div
+            className="catalogue-header-row reveal-item reveal-from-left"
+            data-reveal
+          >
             <div className="catalogue-heading-block">
               <p className="catalogue-eyebrow">Publications &amp; Editions</p>
               <h2 className="catalogue-heading">
@@ -502,52 +431,31 @@ export default function Home() {
           </div>
 
           <div ref={catalogueGridRef} className="catalogue-grid">
-            {showcaseBooks.map((book) => {
-              const isSecondSlot = Boolean(book.isTravelTarget)
+            {showcaseBooks.map((book, idx) => (
+              <Link
+                key={book.id}
+                to={book.link}
+                className="catalogue-card reveal-item reveal-card-up"
+                style={{ '--reveal-delay': `${idx * 75}ms` }}
+                data-reveal
+              >
+                <div className="catalogue-box">
+                  {book.badge && (
+                    <span className="catalogue-badge">{book.badge}</span>
+                  )}
 
-              return (
-                <Link
-                  key={book.id}
-                  to={book.link}
-                  className={`catalogue-card ${
-                    !isResponsiveScreen && isSecondSlot && dockStage === 'sec3' ? 'is-book-landed' : ''
-                  }`}
-                >
-                  <div className="catalogue-box">
-                    {book.badge && (
-                      <span className="catalogue-badge">{book.badge}</span>
-                    )}
+                  <img
+                    src={book.image}
+                    alt={book.title}
+                    className="catalogue-book-img"
+                  />
+                </div>
 
-                    {isSecondSlot && !isResponsiveScreen ? (
-                      <div ref={dock3SlotRef} className="catalogue-slot-target">
-                        {dockStage === 'sec3' ? (
-                          <img
-                            src={book.image}
-                            alt={book.title}
-                            className="catalogue-book-img"
-                          />
-                        ) : (
-                          <span className="catalogue-slot-placeholder">
-                            Featured Slot
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <img
-                        src={book.image}
-                        alt={book.title}
-                        className="catalogue-book-img"
-                      />
-                    )}
-                  </div>
-
-                  <p className="catalogue-book-title">{book.title}</p>
-                </Link>
-              )
-            })}
+                <p className="catalogue-book-title">{book.title}</p>
+              </Link>
+            ))}
           </div>
 
-          {/* Bottom-right scroll arrows below the books on responsive screens */}
           <div className="catalogue-mobile-arrows" aria-label="Scroll books horizontally">
             <button
               type="button"
@@ -569,7 +477,6 @@ export default function Home() {
         </div>
       </section>
 
-
       {/* SECTION 4: FEATURED APPS PREVIEW */}
       <section
         id="featured-apps"
@@ -577,7 +484,10 @@ export default function Home() {
         className="apps-preview-section"
       >
         <div className="apps-preview-inner">
-          <div className="apps-header-row">
+          <div
+            className="apps-header-row reveal-item reveal-from-left"
+            data-reveal
+          >
             <div className="apps-heading-block">
               <p className="apps-eyebrow">Digital Companions</p>
               <h2 className="apps-heading">
@@ -591,8 +501,14 @@ export default function Home() {
           </div>
 
           <div className="apps-preview-grid">
-            {featuredApps.map((app) => (
-              <Link key={app.id} to={app.link} className="app-preview-card">
+            {featuredApps.map((app, idx) => (
+              <Link
+                key={app.id}
+                to={app.link}
+                className="app-preview-card reveal-item reveal-card-up"
+                style={{ '--reveal-delay': `${idx * 100}ms` }}
+                data-reveal
+              >
                 <div className="app-preview-visual">
                   <img
                     src={app.image}
@@ -620,7 +536,10 @@ export default function Home() {
         className="digital-formats-section"
       >
         <div className="digital-formats-inner">
-          <div className="digital-formats-header">
+          <div
+            className="digital-formats-header reveal-item reveal-from-left"
+            data-reveal
+          >
             <div className="digital-heading-block">
               <p className="digital-eyebrow">Read Anywhere</p>
               <h2 className="digital-heading">
@@ -635,7 +554,11 @@ export default function Home() {
 
           <div className="digital-formats-grid">
             {/* CARD 1: PDF EDITION */}
-            <article className="digital-format-card">
+            <article
+              className="digital-format-card reveal-item reveal-card-up"
+              style={{ '--reveal-delay': '0ms' }}
+              data-reveal
+            >
               <div className="digital-format-card-head">
                 <div className="digital-icon-wrap">
                   <img
@@ -673,7 +596,11 @@ export default function Home() {
             </article>
 
             {/* CARD 2: KINDLE EDITION */}
-            <article className="digital-format-card">
+            <article
+              className="digital-format-card reveal-item reveal-card-up"
+              style={{ '--reveal-delay': '120ms' }}
+              data-reveal
+            >
               <div className="digital-format-card-head">
                 <div className="digital-icon-wrap">
                   <img
@@ -714,7 +641,6 @@ export default function Home() {
       </section>
 
       {/* SECTION 6: FULL-WIDTH CLOSING BANNER (LEFT TEXT & CTA, RIGHT IMAGE) */}
-      {/* SECTION 6: FULL-WIDTH CLOSING BANNER (LEFT TEXT & CTA, RIGHT IMAGE) */}
       <section
         id="edition-updates"
         aria-label="Edition Updates and Inquiries"
@@ -730,7 +656,10 @@ export default function Home() {
         </div>
 
         <div className="closing-full-inner">
-          <div className="closing-full-left">
+          <div
+            className="closing-full-left reveal-item reveal-from-left"
+            data-reveal
+          >
             <p className="closing-full-eyebrow">Stay Informed &amp; Connect</p>
             <h2 className="closing-full-heading">
               New Releases &amp; Direct Inquiries <span aria-hidden="true">&rsaquo;</span>
@@ -751,7 +680,11 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="closing-full-right">
+          <div
+            className="closing-full-right reveal-item reveal-from-right"
+            style={{ '--reveal-delay': '140ms' }}
+            data-reveal
+          >
             <img
               src="src/assets/images/lastsection.webp"
               alt="Featured edition and digital companion showcase"
@@ -760,6 +693,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   )
 }

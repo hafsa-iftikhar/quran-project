@@ -2,7 +2,7 @@
 import './App.css';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-import TopHeader from './components/Topheader';
+import TopHeader from './components/TopHeader.jsx';
 import Header from './components/Header';
 import Home from './pages/Home';
 import About from './pages/About';
