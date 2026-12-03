@@ -2,6 +2,21 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import './Home.css'
 
+import mainpageImg from '../assets/images/mainpage.webp'
+import book1Img from '../assets/images/book1.webp'
+import book2Img from '../assets/images/book2.webp'
+import book3Img from '../assets/images/book3.webp'
+import book4Img from '../assets/images/book4.4.webp'
+import book5Img from '../assets/images/book5.webp'
+import book6Img from '../assets/images/book6.webp'
+import app1Img from '../assets/images/App1.webp'
+import app2Img from '../assets/images/App2.webp'
+import app3Img from '../assets/images/App3.webp'
+import pdfIconImg from '../assets/images/pdficon.webp'
+import kindleIconImg from '../assets/images/kindleicon.webp'
+import homeBgImg from '../assets/images/homebgimage.webp'
+import lastSectionImg from '../assets/images/lastsection.webp'
+
 const highlights = [
   {
     number: '01',
@@ -27,38 +42,38 @@ const showcaseBooks = [
   {
     id: 'book-1',
     title: 'The Qur’ān: Clear & Accessible',
-    image: 'src/assets/images/book1.webp',
+    image: book1Img,
     link: '/products',
     badge: 'Featured',
   },
   {
     id: 'book-2',
     title: 'Slipcase Collector’s Edition',
-    image: 'src/assets/images/book5.webp',
+    image: book5Img,
     link: '/products',
   },
   {
     id: 'book-3',
     title: 'Surah Introductions & Themes',
-    image: 'src/assets/images/book2.webp',
+    image: book2Img,
     link: '/products',
   },
   {
     id: 'book-4',
     title: 'Visual Appendices & Maps',
-    image: 'src/assets/images/book3.webp',
+    image: book3Img,
     link: '/products',
   },
   {
     id: 'book-5',
     title: 'Study & Reflection Notes',
-    image: 'src/assets/images/book4.4.webp',
+    image: book4Img,
     link: '/products',
   },
   {
     id: 'book-6',
     title: 'Gift & Library Presentation',
-    image: 'src/assets/images/book6.webp',
+    image: book6Img,
     link: '/products',
   },
 ]
@@ -70,7 +85,7 @@ const featuredApps = [
     platform: 'iOS & Android',
     description:
       'Daily reading tracker, bookmarked reflections, and audio recitation in a distraction-free interface.',
-    image: 'src/assets/images/App1.webp',
+    image: app1Img,
     link: '/apps',
   },
   {
@@ -79,7 +94,7 @@ const featuredApps = [
     platform: 'Web & Mobile',
     description:
       'Interactive chapter themes, revelation context, and quick visual index for structured study.',
-    image: 'src/assets/images/App2.webp',
+    image: app2Img,
     link: '/apps',
   },
   {
@@ -88,9 +103,17 @@ const featuredApps = [
     platform: 'iOS & Android',
     description:
       'Curated verses with modern English translation and personal study notes synced across devices.',
-    image: 'src/assets/images/App3.webp',
+    image: app3Img,
     link: '/apps',
   },
+]
+
+const ribbonItems = [
+  "Collector's Hardcover Slipcase",
+  'Clear Modern English Translation',
+  'Surah Context & Thematic Guides',
+  'Visual Appendices & Study Notes',
+  'Print, Mobile App, PDF & Kindle',
 ]
 
 export default function Home() {
@@ -155,7 +178,7 @@ export default function Home() {
 
       <div className="book-image-frame">
         <img
-          src="src/assets/images/mainpage.webp"
+          src={mainpageImg}
           alt="The Qur'an Project English Translation slipcase edition"
           className="book-hero-img"
         />
@@ -233,7 +256,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/***************** SLIDER SECTION *****************************/}
       {/* CONTINUOUS LOOPING BROWN SLIDER WITH STAR ICONS */}
       <section
         id="edition-highlights-slider"
@@ -243,97 +265,32 @@ export default function Home() {
         <div className="edition-ribbon-inner reveal-item reveal-from-up" data-reveal>
           <div className="edition-ribbon-marquee">
             <div className="edition-ribbon-track">
-              {/* SET 1 */}
-              <div className="edition-ribbon-slide">
-                <span className="edition-ribbon-text">Collector&apos;s Hardcover Slipcase</span>
-                <span className="edition-ribbon-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
-                  </svg>
-                </span>
-              </div>
-
-              <div className="edition-ribbon-slide">
-                <span className="edition-ribbon-text">Clear Modern English Translation</span>
-                <span className="edition-ribbon-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
-                  </svg>
-                </span>
-              </div>
-
-              <div className="edition-ribbon-slide">
-                <span className="edition-ribbon-text">Surah Context &amp; Thematic Guides</span>
-                <span className="edition-ribbon-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
-                  </svg>
-                </span>
-              </div>
-
-              <div className="edition-ribbon-slide">
-                <span className="edition-ribbon-text">Visual Appendices &amp; Study Notes</span>
-                <span className="edition-ribbon-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
-                  </svg>
-                </span>
-              </div>
-
-              <div className="edition-ribbon-slide">
-                <span className="edition-ribbon-text">Print, Mobile App, PDF &amp; Kindle</span>
-                <span className="edition-ribbon-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
-                  </svg>
-                </span>
-              </div>
+              {ribbonItems.map((text, idx) => (
+                <div key={`ribbon-1-${idx}`} className="edition-ribbon-slide">
+                  <span className="edition-ribbon-text">{text}</span>
+                  <span className="edition-ribbon-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                    </svg>
+                  </span>
+                </div>
+              ))}
 
               {/* DUPLICATE SET FOR SEAMLESS INFINITE LOOP */}
-              <div className="edition-ribbon-slide" aria-hidden="true">
-                <span className="edition-ribbon-text">Collector&apos;s Hardcover Slipcase</span>
-                <span className="edition-ribbon-icon">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
-                  </svg>
-                </span>
-              </div>
-
-              <div className="edition-ribbon-slide" aria-hidden="true">
-                <span className="edition-ribbon-text">Clear Modern English Translation</span>
-                <span className="edition-ribbon-icon">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
-                  </svg>
-                </span>
-              </div>
-
-              <div className="edition-ribbon-slide" aria-hidden="true">
-                <span className="edition-ribbon-text">Surah Context &amp; Thematic Guides</span>
-                <span className="edition-ribbon-icon">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
-                  </svg>
-                </span>
-              </div>
-
-              <div className="edition-ribbon-slide" aria-hidden="true">
-                <span className="edition-ribbon-text">Visual Appendices &amp; Study Notes</span>
-                <span className="edition-ribbon-icon">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
-                  </svg>
-                </span>
-              </div>
-
-              <div className="edition-ribbon-slide" aria-hidden="true">
-                <span className="edition-ribbon-text">Print, Mobile App, PDF &amp; Kindle</span>
-                <span className="edition-ribbon-icon">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
-                  </svg>
-                </span>
-              </div>
+              {ribbonItems.map((text, idx) => (
+                <div
+                  key={`ribbon-2-${idx}`}
+                  className="edition-ribbon-slide"
+                  aria-hidden="true"
+                >
+                  <span className="edition-ribbon-text">{text}</span>
+                  <span className="edition-ribbon-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.83 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z" />
+                    </svg>
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -562,7 +519,7 @@ export default function Home() {
               <div className="digital-format-card-head">
                 <div className="digital-icon-wrap">
                   <img
-                    src="src/assets/images/pdficon.webp"
+                    src={pdfIconImg}
                     alt="PDF Edition icon"
                     className="digital-format-icon-img"
                   />
@@ -604,7 +561,7 @@ export default function Home() {
               <div className="digital-format-card-head">
                 <div className="digital-icon-wrap">
                   <img
-                    src="src/assets/images/kindleicon.webp"
+                    src={kindleIconImg}
                     alt="Kindle Edition icon"
                     className="digital-format-icon-img"
                   />
@@ -648,7 +605,7 @@ export default function Home() {
       >
         <div className="closing-full-bg" aria-hidden="true">
           <img
-            src="src/assets/images/homebgimage.webp"
+            src={homeBgImg}
             alt=""
             className="closing-full-bg-img"
           />
@@ -686,7 +643,7 @@ export default function Home() {
             data-reveal
           >
             <img
-              src="src/assets/images/lastsection.webp"
+              src={lastSectionImg}
               alt="Featured edition and digital companion showcase"
               className="closing-full-side-img"
             />
