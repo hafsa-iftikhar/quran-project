@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import './Home.css'
 
 import mainpageImg from '../assets/images/mainpage.webp'
+import mainpage2Img from '../assets/images/mainpage2.webp'
+import showcasePreviewImg from '../assets/images/lastsection.webp'
 import book1Img from '../assets/images/book1.webp'
 import book2Img from '../assets/images/book2.webp'
 import book3Img from '../assets/images/book3.webp'
@@ -17,6 +19,9 @@ import kindleIconImg from '../assets/images/kindleicon.webp'
 import homeBgImg from '../assets/images/homebgimage.webp'
 import lastSectionImg from '../assets/images/lastsection.webp'
 
+
+
+//////////////// SECTION 2
 const highlights = [
   {
     number: '01',
@@ -38,6 +43,32 @@ const highlights = [
   },
 ]
 
+/////////////////////// SECTION 3
+const portfolioPillars = [
+  {
+    id: 'pillar-1',
+    title: 'Complete Book Catalogue Showcase',
+    description:
+      'Every edition, slipcase, study volume, and companion format presented cleanly in one portfolio—highlighting cover craft, typography, page layout, and reading flow.',
+    callout: 'Hardcovers • Slipcases • Study & Companion Editions',
+  },
+  {
+    id: 'pillar-2',
+    title: 'Islamic Books in Multiple Languages',
+    description:
+      'Showcasing Qur’ānic translations, Surah guides, and Islamic publications prepared across different languages so readers worldwide can explore titles in their own script and voice.',
+    callout: 'English • Arabic • Multilingual Editions & Translations',
+  },
+  {
+    id: 'pillar-3',
+    title: 'Editorial & Digital Presentation',
+    description:
+      'Built to bring print editions, visual appendices, digital formats, and curated book collections together with clear structure, responsive layouts, and thoughtful visual polish.',
+    callout: 'Print Editions • Visual Guides • Web & Digital Formats',
+  },
+]
+
+/////////////////////// SECTION 4
 const showcaseBooks = [
   {
     id: 'book-1',
@@ -78,6 +109,8 @@ const showcaseBooks = [
   },
 ]
 
+
+////////////////////////////// SECTION 5
 const featuredApps = [
   {
     id: 'app-1',
@@ -108,6 +141,7 @@ const featuredApps = [
   },
 ]
 
+///////////////////////// SLIDER
 const ribbonItems = [
   "Collector's Hardcover Slipcase",
   'Clear Modern English Translation',
@@ -116,9 +150,43 @@ const ribbonItems = [
   'Print, Mobile App, PDF & Kindle',
 ]
 
+//////////////////////// COUNTER
+const counterStats = [
+  {
+    id: 'stat-1',
+    target: 18,
+    suffix: '+',
+    label: 'Books & Editions',
+    detail: 'Hardcovers, slipcases, study volumes & digital formats',
+  },
+  {
+    id: 'stat-2',
+    target: 12,
+    suffix: '+',
+    label: 'Languages Featured',
+    detail: 'Multilingual Islamic editions & translations',
+  },
+  {
+    id: 'stat-3',
+    target: 114,
+    suffix: '',
+    label: 'Surahs Covered',
+    detail: 'Structured introductions, themes & study notes',
+  },
+  {
+    id: 'stat-4',
+    target: 4,
+    suffix: '',
+    label: 'Reading Formats',
+    detail: 'Print, mobile apps, PDF & Kindle editions',
+  },
+]
+
 export default function Home() {
   const pageRef = useRef(null)
   const catalogueGridRef = useRef(null)
+  const counterRefs = useRef([])
+  const hasCountedRef = useRef(false)
 
   const scrollCatalogueBy = (direction) => {
     const grid = catalogueGridRef.current
@@ -167,6 +235,73 @@ export default function Home() {
     return () => observer.disconnect()
   }, [])
 
+  //////////////// counter
+  useEffect(() => {
+    const sectionEl = pageRef.current?.querySelector('#edition-counters')
+    if (!sectionEl) return
+
+    let hasAnimated = false
+    let rafId = null
+
+    const animateNumbers = () => {
+      if (hasAnimated) return
+      hasAnimated = true
+
+      const duration = 1300
+      const startTime = performance.now()
+
+      const step = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1)
+        const eased = 1 - Math.pow(1 - progress, 3)
+
+        counterStats.forEach((stat, index) => {
+          const el = counterRefs.current[index]
+          if (!el) return
+          const value = Math.round(eased * stat.target)
+          el.textContent = `${value}${stat.suffix}`
+        })
+
+        if (progress < 1) {
+          rafId = requestAnimationFrame(step)
+        } else {
+          counterStats.forEach((stat, index) => {
+            const el = counterRefs.current[index]
+            if (el) el.textContent = `${stat.target}${stat.suffix}`
+          })
+        }
+      }
+
+      rafId = requestAnimationFrame(step)
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      animateNumbers()
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateNumbers()
+            observer.disconnect()
+          }
+        })
+      },
+      {
+        root: null,
+        rootMargin: '0px 0px -8% 0px',
+        threshold: 0.1,
+      }
+    )
+
+    observer.observe(sectionEl)
+
+    return () => {
+      observer.disconnect()
+      if (rafId) cancelAnimationFrame(rafId)
+    }
+  }, [])
   const renderBookArtwork = (extraClass = '', showCorners = true) => (
     <div className={`book-pedestal ${extraClass}`}>
       {showCorners && (
@@ -297,6 +432,7 @@ export default function Home() {
       </section>
 
       {/* SECTION 2: INSIDE THE EDITION WITH STATIC RIGHT-SIDE BOOK IMAGE */}
+      {/* SECTION 2: INSIDE THE EDITION WITH DIFFERENT RIGHT-SIDE IMAGE */}
       <section
         id="inside-edition"
         aria-label="Inside the Edition"
@@ -351,7 +487,16 @@ export default function Home() {
                   <span className="dock-box-badge">Collector&apos;s Slipcase</span>
 
                   <div className="dock-book-target">
-                    {renderBookArtwork('book-pedestal--docked', false)}
+                    <div className="book-pedestal book-pedestal--docked">
+                      <div className="book-image-frame">
+                        <img
+                          src={mainpage2Img}
+                          alt="Slipcase Collector's Edition"
+                          className="book-hero-img"
+                        />
+                      </div>
+                      <div className="book-img-shadow" />
+                    </div>
                   </div>
 
                   <p className="dock-box-caption">
@@ -364,7 +509,91 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SECTION 3: BOOK CATALOGUE SHOWCASE */}
+      {/**************** SECTION 3: NEW ADDED SECTION ******************/}
+      <section
+        id="why-work-with-me"
+        aria-label="Books and Multilingual Islamic Editions Portfolio"
+        className="pf-showcase-section"
+      >
+        <div className="pf-showcase-inner">
+          {/* LEFT COLUMN: Pill Badge, Heading, Subtitle + Showcase Image Below */}
+          <div className="pf-showcase-left reveal-item reveal-from-left" data-reveal>
+            <span className="pf-pill-badge">Books &amp; Editions Portfolio</span>
+
+            <h2 className="pf-showcase-heading">
+              Every Book &amp; Edition
+              <span>Islamic Titles in Many Languages</span>
+            </h2>
+
+            <p className="pf-showcase-subtitle">
+              Explore the full collection of books, slipcase editions, and
+              multilingual Islamic publications—crafted for clear reading, visual
+              depth, and global accessibility.
+            </p>
+
+            <div className="pf-showcase-media-card">
+              <img
+                src={showcasePreviewImg}
+                alt="Portfolio showcase of books and Islamic publications in different languages"
+                className="pf-showcase-img"
+              />
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: Stacked Feature Cards in Your Warm Espresso Theme */}
+          <div className="pf-showcase-right">
+            {portfolioPillars.map((item, idx) => (
+              <article
+                key={item.id}
+                className="pf-feature-card reveal-item reveal-from-right"
+                style={{ '--reveal-delay': `${idx * 110}ms` }}
+                data-reveal
+              >
+                <div className="pf-feature-card-top">
+                  <span className="pf-feature-icon" aria-hidden="true">
+                    {idx === 0 && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                      </svg>
+                    )}
+                    {idx === 1 && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M3.6 9h16.8M3.6 15h16.8" />
+                        <path d="M12 3a14.5 14.5 0 0 1 0 18 14.5 14.5 0 0 1 0-18z" />
+                      </svg>
+                    )}
+                    {idx === 2 && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                        <path d="M12 3L2 8l10 5 10-5-10-5z" />
+                        <path d="M2 12l10 5 10-5" />
+                        <path d="M2 16l10 5 10-5" />
+                      </svg>
+                    )}
+                  </span>
+                  <h3 className="pf-feature-title">{item.title}</h3>
+                </div>
+
+                <p className="pf-feature-desc">{item.description}</p>
+
+                <p className="pf-feature-callout">
+                  <span className="pf-feature-dot" aria-hidden="true">&bull;</span>
+                  <span>{item.callout}</span>
+                </p>
+              </article>
+            ))}
+
+            <div className="pf-showcase-cta-row">
+              <Link to="/projects" className="hero-primary-btn">
+                View All Books &amp; Projects
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/**************** SECTION 4: BOOK CATALOGUE SHOWCASE ******************/}
       <section
         id="featured-books"
         aria-label="Featured Books"
@@ -434,7 +663,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SECTION 4: FEATURED APPS PREVIEW */}
+      {/******************* SECTION 5: FEATURED APPS PREVIEW ******************/}
       <section
         id="featured-apps"
         aria-label="Featured Apps"
@@ -486,7 +715,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SECTION 5: DIGITAL EDITIONS (PDF & KINDLE) */}
+      {/***************** SECTION 6: DIGITAL EDITIONS (PDF & KINDLE) *********************/}
       <section
         id="digital-editions"
         aria-label="Digital Editions — PDF and Kindle"
@@ -597,7 +826,37 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SECTION 6: FULL-WIDTH CLOSING BANNER (LEFT TEXT & CTA, RIGHT IMAGE) */}
+      {/********************* COUNTER *************************************/}
+      <section
+        id="edition-counters"
+        aria-label="Portfolio and Edition Milestones"
+        className="pf-counter-section"
+      >
+        <div className="pf-counter-inner">
+          <div className="pf-counter-grid">
+            {counterStats.map((stat, idx) => (
+              <div
+                key={stat.id}
+                className="pf-counter-card reveal-item reveal-card-up"
+                style={{ '--reveal-delay': `${idx * 90}ms` }}
+                data-reveal
+              >
+                <div
+                  ref={(el) => {
+                    counterRefs.current[idx] = el
+                  }}
+                  className="pf-counter-number"
+                >
+                  0{stat.suffix}
+                </div>
+                <span className="pf-counter-label">{stat.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/************ SECTION 7: FULL-WIDTH CLOSING BANNER (LEFT TEXT & CTA, RIGHT IMAGE) */}
       <section
         id="edition-updates"
         aria-label="Edition Updates and Inquiries"
