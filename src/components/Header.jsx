@@ -3,7 +3,7 @@ import './Header.css'
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
-  { label: 'About', href: '/#about' },
+  { label: 'About', href: '/about' },
   { label: 'Products', href: '/products' },
   { label: 'Apps', href: '/apps' },
   { label: 'Contact', href: '/contact' },
