@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap');
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background-color: #ffffff;
+}
+
+body {
+  background-color: #ffffff;
+  color: #39291F;
+  font-family: 'Poppins', sans-serif;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.app {
+  width: 100%;
+  padding: 0; /* Keeps headers full-width edge-to-edge */
+}
+
+main {
+  width: 100%;
+  padding-inline: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Montserrat', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #39291F;
+}
+
+p, span, li, a, button, input, textarea {
+  font-family: 'Poppins', sans-serif;
+}
+
+p {
+  color: #70513E;
+  line-height: 1.6;
+}
