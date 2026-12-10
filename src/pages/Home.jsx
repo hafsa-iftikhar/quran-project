@@ -1,5 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { client } from '../sanity/client'
+import { homepageQuery } from '../sanity/queries'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import imageUrlBuilder from '@sanity/image-url'
 import './Home.css'
 
 import mainpageImg from '../assets/images/mainpage.webp'
@@ -19,10 +22,18 @@ import kindleIconImg from '../assets/images/kindleicon.webp'
 import homeBgImg from '../assets/images/homebgimage.webp'
 import lastSectionImg from '../assets/images/lastsection.webp'
 
+const builder = imageUrlBuilder(client)
+const getSanityImg = (source, fallback) => {
+  if (!source?.asset) return fallback
+  try {
+    return builder.image(source).url() || fallback
+  } catch {
+    return fallback
+  }
+}
 
-
-//////////////// SECTION 2
-const highlights = [
+//////////////// SECTION 2 FALLBACKS
+const defaultHighlights = [
   {
     number: '01',
     title: 'Clear Modern English',
@@ -43,8 +54,8 @@ const highlights = [
   },
 ]
 
-/////////////////////// SECTION 3
-const portfolioPillars = [
+/////////////////////// SECTION 3 FALLBACKS
+const defaultPortfolioPillars = [
   {
     id: 'pillar-1',
     title: 'Complete Book Catalogue Showcase',
@@ -68,8 +79,8 @@ const portfolioPillars = [
   },
 ]
 
-/////////////////////// SECTION 4
-const showcaseBooks = [
+/////////////////////// SECTION 4 FALLBACKS
+const defaultShowcaseBooks = [
   {
     id: 'book-1',
     title: 'The Qur’ān: Clear & Accessible',
@@ -109,9 +120,8 @@ const showcaseBooks = [
   },
 ]
 
-
-////////////////////////////// SECTION 5
-const featuredApps = [
+////////////////////////////// SECTION 5 FALLBACKS
+const defaultFeaturedApps = [
   {
     id: 'app-1',
     name: 'Qur’ān Companion',
@@ -141,8 +151,8 @@ const featuredApps = [
   },
 ]
 
-///////////////////////// SLIDER
-const ribbonItems = [
+///////////////////////// SLIDER FALLBACKS
+const defaultRibbonItems = [
   "Collector's Hardcover Slipcase",
   'Clear Modern English Translation',
   'Surah Context & Thematic Guides',
@@ -150,8 +160,8 @@ const ribbonItems = [
   'Print, Mobile App, PDF & Kindle',
 ]
 
-//////////////////////// COUNTER
-const counterStats = [
+//////////////////////// COUNTER FALLBACKS
+const defaultCounterStats = [
   {
     id: 'stat-1',
     target: 18,
@@ -182,11 +192,108 @@ const counterStats = [
   },
 ]
 
+//////////////////////// DIGITAL FORMATS FALLBACKS
+const defaultDigitalFormats = [
+  {
+    id: 'digital-pdf',
+    tag: 'Instant Download',
+    title: 'PDF Edition',
+    description:
+      'Cleanly typeset digital edition with searchable text, clickable Surah index, and full visual appendices for desktop, tablet, and offline study.',
+    specifications: ['Searchable Text', 'Clickable Index', 'Offline Access'],
+    icon: pdfIconImg,
+    buttonLabel: 'Get PDF Edition',
+    link: '/products',
+  },
+  {
+    id: 'digital-kindle',
+    tag: 'E-Reader Ready',
+    title: 'Kindle Edition',
+    description:
+      'Reflowable layout optimized for Kindle devices and apps, supporting adjustable typography, bookmarks, highlights, and seamless chapter navigation.',
+    specifications: ['Adjustable Font', 'Notes & Highlights', 'Kindle Sync'],
+    icon: kindleIconImg,
+    buttonLabel: 'View on Kindle',
+    link: '/products',
+  },
+]
+
 export default function Home() {
+  const [homepage, setHomepage] = useState(null)
+
+  useEffect(() => {
+    client
+      .fetch(homepageQuery)
+      .then((data) => {
+        console.log('SANITY HOMEPAGE:', data)
+        setHomepage(data)
+      })
+      .catch((error) => {
+        console.error('SANITY ERROR:', error)
+      })
+  }, [])
+
+  const highlights = homepage?.highlights?.length ? homepage.highlights : defaultHighlights
+  const portfolioPillars = homepage?.portfolioPillars?.length
+    ? homepage.portfolioPillars
+    : defaultPortfolioPillars
+  const showcaseBooks = homepage?.showcaseBooks?.length
+    ? homepage.showcaseBooks.map((book, idx) => ({
+        id: book._key || `book-${idx}`,
+        title: book.title || defaultShowcaseBooks[idx]?.title || 'Edition',
+        image: getSanityImg(book.image, defaultShowcaseBooks[idx]?.image || book1Img),
+        link: '/products',
+        badge: book.badge || '',
+      }))
+    : defaultShowcaseBooks
+  const featuredApps = homepage?.featuredApps?.length
+    ? homepage.featuredApps.map((app, idx) => ({
+        id: app._key || `app-${idx}`,
+        name: app.name || defaultFeaturedApps[idx]?.name || 'App',
+        platform: app.platform || defaultFeaturedApps[idx]?.platform || 'Web & Mobile',
+        description: app.description || defaultFeaturedApps[idx]?.description || '',
+        image: getSanityImg(app.image, defaultFeaturedApps[idx]?.image || app1Img),
+        link: '/apps',
+      }))
+    : defaultFeaturedApps
+  const ribbonItems = homepage?.ribbonItems?.length ? homepage.ribbonItems : defaultRibbonItems
+  const counterStats = homepage?.counterStats?.length ? homepage.counterStats : defaultCounterStats
+  const digitalFormats = homepage?.digitalFormats?.length
+    ? homepage.digitalFormats.map((fmt, idx) => ({
+        id: fmt._key || `digital-${idx}`,
+        tag: fmt.tag || defaultDigitalFormats[idx]?.tag || 'Digital',
+        title: fmt.title || defaultDigitalFormats[idx]?.title || 'Edition',
+        description: fmt.description || defaultDigitalFormats[idx]?.description || '',
+        specifications: fmt.specifications?.length
+          ? fmt.specifications
+          : defaultDigitalFormats[idx]?.specifications || [],
+        icon: getSanityImg(fmt.icon, defaultDigitalFormats[idx]?.icon || pdfIconImg),
+        buttonLabel: fmt.buttonLabel || defaultDigitalFormats[idx]?.buttonLabel || 'Explore',
+        link: '/products',
+      }))
+    : defaultDigitalFormats
+
+  const heroBookSrc = getSanityImg(homepage?.heroBookImage, mainpageImg)
+  const insideBookSrc = getSanityImg(homepage?.insideBookImage, mainpage2Img)
+  const portfolioImgSrc = getSanityImg(homepage?.portfolioImage, showcasePreviewImg)
+  const closingBgSrc = getSanityImg(homepage?.closingBackground, homeBgImg)
+  const closingSideSrc = getSanityImg(homepage?.closingImage, lastSectionImg)
+
+  const heroPrimaryBtnLabel = homepage?.heroButtons?.[0]?.label || 'Explore Editions'
+  const heroSecondaryBtnLabel = homepage?.heroButtons?.[1]?.label || 'Read Introductions'
+
+  const heroMetaItems = homepage?.heroMeta?.length
+    ? homepage.heroMeta
+    : [
+        { title: 'Slipcase', detail: 'Hardcover Edition' },
+        { title: 'Surah Guides', detail: 'Context & Themes' },
+        { title: 'Appendices', detail: 'Reference Notes' },
+      ]
+
+  ///////////////////////////////////////////////
   const pageRef = useRef(null)
   const catalogueGridRef = useRef(null)
   const counterRefs = useRef([])
-  const hasCountedRef = useRef(false)
 
   const scrollCatalogueBy = (direction) => {
     const grid = catalogueGridRef.current
@@ -233,7 +340,7 @@ export default function Home() {
     targets.forEach((el) => observer.observe(el))
 
     return () => observer.disconnect()
-  }, [])
+  }, [homepage])
 
   //////////////// counter
   useEffect(() => {
@@ -257,8 +364,8 @@ export default function Home() {
         counterStats.forEach((stat, index) => {
           const el = counterRefs.current[index]
           if (!el) return
-          const value = Math.round(eased * stat.target)
-          el.textContent = `${value}${stat.suffix}`
+          const value = Math.round(eased * (stat.target || 0))
+          el.textContent = `${value}${stat.suffix || ''}`
         })
 
         if (progress < 1) {
@@ -266,7 +373,7 @@ export default function Home() {
         } else {
           counterStats.forEach((stat, index) => {
             const el = counterRefs.current[index]
-            if (el) el.textContent = `${stat.target}${stat.suffix}`
+            if (el) el.textContent = `${stat.target || 0}${stat.suffix || ''}`
           })
         }
       }
@@ -301,7 +408,8 @@ export default function Home() {
       observer.disconnect()
       if (rafId) cancelAnimationFrame(rafId)
     }
-  }, [])
+  }, [counterStats])
+
   const renderBookArtwork = (extraClass = '', showCorners = true) => (
     <div className={`book-pedestal ${extraClass}`}>
       {showCorners && (
@@ -313,7 +421,7 @@ export default function Home() {
 
       <div className="book-image-frame">
         <img
-          src={mainpageImg}
+          src={heroBookSrc}
           alt="The Qur'an Project English Translation slipcase edition"
           className="book-hero-img"
         />
@@ -329,7 +437,7 @@ export default function Home() {
       <section className="book-hero book-hero--reversed" aria-label="Featured Edition">
         <div className="book-hero-overlay" />
         <div className="book-hero-watermark" aria-hidden="true">
-          THE QUR&apos;ĀN
+          {homepage?.heroTitle || "THE QUR'ĀN"}
         </div>
 
         <div className="book-hero-inner book-hero-inner--book-left">
@@ -344,27 +452,27 @@ export default function Home() {
             <div className="hero-eyebrow-row fade-up-item fade-up-1">
               <span className="hero-eyebrow-line" aria-hidden="true" />
               <p className="hero-eyebrow">
-                English Translation &bull; Surah Introductions &amp; Appendices
+                {homepage?.heroEyebrow ||
+                  'English Translation • Surah Introductions & Appendices'}
               </p>
             </div>
 
             <h1 className="hero-heading fade-up-item fade-up-2">
-              The Qur&apos;ān
-              <span>Clear &amp; Accessible</span>
+              {homepage?.heroTitle || "The Qur'ān"}
+              <span>{homepage?.heroSubtitle || 'Clear & Accessible'}</span>
             </h1>
 
             <p className="hero-description fade-up-item fade-up-3">
-              Presented in a collector&apos;s slipcase edition with clear modern
-              English translation, comprehensive Surah introductions, visual
-              appendices, and thoughtful notes for reflection.
+              {homepage?.heroDescription ||
+                "Presented in a collector's slipcase edition with clear modern English translation, comprehensive Surah introductions, visual appendices, and thoughtful notes for reflection."}
             </p>
 
             <div className="hero-actions fade-up-item fade-up-4">
               <Link to="/products" className="hero-primary-btn">
-                Explore Editions
+                {heroPrimaryBtnLabel}
               </Link>
               <Link to="/about" className="hero-secondary-link">
-                Read Introductions
+                {heroSecondaryBtnLabel}
               </Link>
               <a href="#inside-edition" className="hero-secondary-link">
                 Scroll to Edition &darr;
@@ -372,20 +480,14 @@ export default function Home() {
             </div>
 
             <div className="hero-meta-strip fade-up-item fade-up-4">
-              <div className="hero-meta-item">
-                <strong>Slipcase</strong>
-                <span>Hardcover Edition</span>
-              </div>
-              <span className="hero-meta-dot" aria-hidden="true">/</span>
-              <div className="hero-meta-item">
-                <strong>Surah Guides</strong>
-                <span>Context &amp; Themes</span>
-              </div>
-              <span className="hero-meta-dot" aria-hidden="true">/</span>
-              <div className="hero-meta-item">
-                <strong>Appendices</strong>
-                <span>Reference Notes</span>
-              </div>
+              {heroMetaItems.map((meta, idx) => (
+                <FragmentMeta
+                  key={meta._key || `meta-${idx}`}
+                  title={meta.title}
+                  detail={meta.detail}
+                  showDot={idx < heroMetaItems.length - 1}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -432,7 +534,6 @@ export default function Home() {
       </section>
 
       {/* SECTION 2: INSIDE THE EDITION WITH STATIC RIGHT-SIDE BOOK IMAGE */}
-      {/* SECTION 2: INSIDE THE EDITION WITH DIFFERENT RIGHT-SIDE IMAGE */}
       <section
         id="inside-edition"
         aria-label="Inside the Edition"
@@ -452,17 +553,21 @@ export default function Home() {
                   className="fold-header reveal-item reveal-from-left"
                   data-reveal
                 >
-                  <p className="fold-eyebrow">Structured for Calm Study</p>
+                  <p className="fold-eyebrow">
+                    {homepage?.insideEyebrow || 'Structured for Calm Study'}
+                  </p>
                   <h2 className="fold-title">
-                    Thoughtful Architecture
-                    <span>From Cover to Appendix</span>
+                    {homepage?.insideTitle || 'Thoughtful Architecture'}
+                    <span>
+                      {homepage?.insideSubtitle || 'From Cover to Appendix'}
+                    </span>
                   </h2>
                 </div>
 
                 <div className="fold-grid">
                   {highlights.map((item, idx) => (
                     <article
-                      key={item.number}
+                      key={item._key || item.number || idx}
                       className="fold-card reveal-item reveal-from-up"
                       style={{ '--reveal-delay': `${idx * 110}ms` }}
                       data-reveal
@@ -484,13 +589,15 @@ export default function Home() {
                 aria-label="Slipcase Edition Showcase"
               >
                 <div className="dock-box-inner">
-                  <span className="dock-box-badge">Collector&apos;s Slipcase</span>
+                  <span className="dock-box-badge">
+                    {homepage?.insideBadge || "Collector's Slipcase"}
+                  </span>
 
                   <div className="dock-book-target">
                     <div className="book-pedestal book-pedestal--docked">
                       <div className="book-image-frame">
                         <img
-                          src={mainpage2Img}
+                          src={insideBookSrc}
                           alt="Slipcase Collector's Edition"
                           className="book-hero-img"
                         />
@@ -500,7 +607,8 @@ export default function Home() {
                   </div>
 
                   <p className="dock-box-caption">
-                    Hardcover translation with Surah introductions &amp; visual appendices
+                    {homepage?.insideCaption ||
+                      'Hardcover translation with Surah introductions & visual appendices'}
                   </p>
                 </div>
               </aside>
@@ -509,42 +617,41 @@ export default function Home() {
         </div>
       </section>
 
-      {/**************** SECTION 3: NEW ADDED SECTION ******************/}
+      {/**************** SECTION 3: PORTFOLIO SECTION ******************/}
       <section
         id="why-work-with-me"
         aria-label="Books and Multilingual Islamic Editions Portfolio"
         className="pf-showcase-section"
       >
         <div className="pf-showcase-inner">
-          {/* LEFT COLUMN: Pill Badge, Heading, Subtitle + Showcase Image Below */}
           <div className="pf-showcase-left reveal-item reveal-from-left" data-reveal>
-            <span className="pf-pill-badge">Books &amp; Editions Portfolio</span>
+            <span className="pf-pill-badge">
+              {homepage?.portfolioBadge || 'Books & Editions Portfolio'}
+            </span>
 
             <h2 className="pf-showcase-heading">
-              Every Book &amp; Edition
+              {homepage?.portfolioTitle || 'Every Book & Edition'}
               <span>Islamic Titles in Many Languages</span>
             </h2>
 
             <p className="pf-showcase-subtitle">
-              Explore the full collection of books, slipcase editions, and
-              multilingual Islamic publications—crafted for clear reading, visual
-              depth, and global accessibility.
+              {homepage?.portfolioSubtitle ||
+                'Explore the full collection of books, slipcase editions, and multilingual Islamic publications—crafted for clear reading, visual depth, and global accessibility.'}
             </p>
 
             <div className="pf-showcase-media-card">
               <img
-                src={showcasePreviewImg}
+                src={portfolioImgSrc}
                 alt="Portfolio showcase of books and Islamic publications in different languages"
                 className="pf-showcase-img"
               />
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Stacked Feature Cards in Your Warm Espresso Theme */}
           <div className="pf-showcase-right">
             {portfolioPillars.map((item, idx) => (
               <article
-                key={item.id}
+                key={item._key || item.id || idx}
                 className="pf-feature-card reveal-item reveal-from-right"
                 style={{ '--reveal-delay': `${idx * 110}ms` }}
                 data-reveal
@@ -605,14 +712,17 @@ export default function Home() {
             data-reveal
           >
             <div className="catalogue-heading-block">
-              <p className="catalogue-eyebrow">Publications &amp; Editions</p>
+              <p className="catalogue-eyebrow">
+                {homepage?.booksEyebrow || 'Publications & Editions'}
+              </p>
               <h2 className="catalogue-heading">
-                Featured Books <span aria-hidden="true">&rsaquo;</span>
+                {homepage?.booksTitle || 'Featured Books'}{' '}
+                <span aria-hidden="true">&rsaquo;</span>
               </h2>
             </div>
 
             <Link to="/products" className="catalogue-all-link">
-              View All Editions &rarr;
+              {homepage?.booksLinkLabel || 'View All Editions'} &rarr;
             </Link>
           </div>
 
@@ -675,9 +785,12 @@ export default function Home() {
             data-reveal
           >
             <div className="apps-heading-block">
-              <p className="apps-eyebrow">Digital Companions</p>
+              <p className="apps-eyebrow">
+                {homepage?.appsEyebrow || 'Digital Companions'}
+              </p>
               <h2 className="apps-heading">
-                Mobile &amp; Web Apps <span aria-hidden="true">&rsaquo;</span>
+                {homepage?.appsTitle || 'Mobile & Web Apps'}{' '}
+                <span aria-hidden="true">&rsaquo;</span>
               </h2>
             </div>
 
@@ -727,9 +840,12 @@ export default function Home() {
             data-reveal
           >
             <div className="digital-heading-block">
-              <p className="digital-eyebrow">Read Anywhere</p>
+              <p className="digital-eyebrow">
+                {homepage?.digitalEyebrow || 'Read Anywhere'}
+              </p>
               <h2 className="digital-heading">
-                PDF &amp; Kindle Editions <span aria-hidden="true">&rsaquo;</span>
+                {homepage?.digitalTitle || 'PDF & Kindle Editions'}{' '}
+                <span aria-hidden="true">&rsaquo;</span>
               </h2>
             </div>
 
@@ -739,89 +855,51 @@ export default function Home() {
           </div>
 
           <div className="digital-formats-grid">
-            {/* CARD 1: PDF EDITION */}
-            <article
-              className="digital-format-card reveal-item reveal-card-up"
-              style={{ '--reveal-delay': '0ms' }}
-              data-reveal
-            >
-              <div className="digital-format-card-head">
-                <div className="digital-icon-wrap">
-                  <img
-                    src={pdfIconImg}
-                    alt="PDF Edition icon"
-                    className="digital-format-icon-img"
-                  />
+            {digitalFormats.map((fmt, idx) => (
+              <article
+                key={fmt.id}
+                className="digital-format-card reveal-item reveal-card-up"
+                style={{ '--reveal-delay': `${idx * 120}ms` }}
+                data-reveal
+              >
+                <div className="digital-format-card-head">
+                  <div className="digital-icon-wrap">
+                    <img
+                      src={fmt.icon}
+                      alt={`${fmt.title} icon`}
+                      className="digital-format-icon-img"
+                    />
+                  </div>
+
+                  <div className="digital-format-meta">
+                    <span className="digital-format-tag">{fmt.tag}</span>
+                    <h3 className="digital-format-title">{fmt.title}</h3>
+                  </div>
                 </div>
 
-                <div className="digital-format-meta">
-                  <span className="digital-format-tag">Instant Download</span>
-                  <h3 className="digital-format-title">PDF Edition</h3>
-                </div>
-              </div>
+                <p className="digital-format-desc">{fmt.description}</p>
 
-              <p className="digital-format-desc">
-                Cleanly typeset digital edition with searchable text, clickable
-                Surah index, and full visual appendices for desktop, tablet, and
-                offline study.
-              </p>
-
-              <div className="digital-format-specs">
-                <span>Searchable Text</span>
-                <span className="digital-spec-dot" aria-hidden="true">&bull;</span>
-                <span>Clickable Index</span>
-                <span className="digital-spec-dot" aria-hidden="true">&bull;</span>
-                <span>Offline Access</span>
-              </div>
-
-              <div className="digital-format-footer">
-                <Link to="/products" className="digital-format-btn">
-                  Get PDF Edition <span aria-hidden="true">&rarr;</span>
-                </Link>
-              </div>
-            </article>
-
-            {/* CARD 2: KINDLE EDITION */}
-            <article
-              className="digital-format-card reveal-item reveal-card-up"
-              style={{ '--reveal-delay': '120ms' }}
-              data-reveal
-            >
-              <div className="digital-format-card-head">
-                <div className="digital-icon-wrap">
-                  <img
-                    src={kindleIconImg}
-                    alt="Kindle Edition icon"
-                    className="digital-format-icon-img"
-                  />
+                <div className="digital-format-specs">
+                  {fmt.specifications.map((spec, sIdx) => (
+                    <span key={`${fmt.id}-spec-${sIdx}`}>
+                      {spec}
+                      {sIdx < fmt.specifications.length - 1 && (
+                        <span className="digital-spec-dot" aria-hidden="true">
+                          {' '}
+                          &bull;{' '}
+                        </span>
+                      )}
+                    </span>
+                  ))}
                 </div>
 
-                <div className="digital-format-meta">
-                  <span className="digital-format-tag">E-Reader Ready</span>
-                  <h3 className="digital-format-title">Kindle Edition</h3>
+                <div className="digital-format-footer">
+                  <Link to={fmt.link} className="digital-format-btn">
+                    {fmt.buttonLabel} <span aria-hidden="true">&rarr;</span>
+                  </Link>
                 </div>
-              </div>
-
-              <p className="digital-format-desc">
-                Reflowable layout optimized for Kindle devices and apps,
-                supporting adjustable typography, bookmarks, highlights, and
-                seamless chapter navigation.
-              </p>
-
-              <div className="digital-format-specs">
-                <span>Adjustable Font</span>
-                <span className="digital-spec-dot" aria-hidden="true">&bull;</span>
-                <span>Notes &amp; Highlights</span>
-                <span className="digital-spec-dot" aria-hidden="true">&bull;</span>
-                <span>Kindle Sync</span>
-              </div>
-
-              <div className="digital-format-footer">
-                <Link to="/products" className="digital-format-btn">
-                  View on Kindle <span aria-hidden="true">&rarr;</span>
-                </Link>
-              </div>
-            </article>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -836,7 +914,7 @@ export default function Home() {
           <div className="pf-counter-grid">
             {counterStats.map((stat, idx) => (
               <div
-                key={stat.id}
+                key={stat._key || stat.id || idx}
                 className="pf-counter-card reveal-item reveal-card-up"
                 style={{ '--reveal-delay': `${idx * 90}ms` }}
                 data-reveal
@@ -847,7 +925,7 @@ export default function Home() {
                   }}
                   className="pf-counter-number"
                 >
-                  0{stat.suffix}
+                  0{stat.suffix || ''}
                 </div>
                 <span className="pf-counter-label">{stat.label}</span>
               </div>
@@ -856,7 +934,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/************ SECTION 7: FULL-WIDTH CLOSING BANNER (LEFT TEXT & CTA, RIGHT IMAGE) */}
+      {/************ SECTION 7: FULL-WIDTH CLOSING BANNER **************/}
       <section
         id="edition-updates"
         aria-label="Edition Updates and Inquiries"
@@ -864,7 +942,7 @@ export default function Home() {
       >
         <div className="closing-full-bg" aria-hidden="true">
           <img
-            src={homeBgImg}
+            src={closingBgSrc}
             alt=""
             className="closing-full-bg-img"
           />
@@ -876,14 +954,16 @@ export default function Home() {
             className="closing-full-left reveal-item reveal-from-left"
             data-reveal
           >
-            <p className="closing-full-eyebrow">Stay Informed &amp; Connect</p>
+            <p className="closing-full-eyebrow">
+              {homepage?.closingEyebrow || 'Stay Informed & Connect'}
+            </p>
             <h2 className="closing-full-heading">
-              New Releases &amp; Direct Inquiries <span aria-hidden="true">&rsaquo;</span>
+              {homepage?.closingTitle || 'New Releases & Direct Inquiries'}{' '}
+              <span aria-hidden="true">&rsaquo;</span>
             </h2>
             <p className="closing-full-desc">
-              Get updates on upcoming print editions, companion mobile apps, and
-              PDF &amp; Kindle releases—or reach out directly for gift sets, study
-              circles, and institutional orders.
+              {homepage?.closingDescription ||
+                'Get updates on upcoming print editions, companion mobile apps, and PDF & Kindle releases—or reach out directly for gift sets, study circles, and institutional orders.'}
             </p>
 
             <div className="closing-full-actions">
@@ -902,7 +982,7 @@ export default function Home() {
             data-reveal
           >
             <img
-              src={lastSectionImg}
+              src={closingSideSrc}
               alt="Featured edition and digital companion showcase"
               className="closing-full-side-img"
             />
@@ -910,5 +990,21 @@ export default function Home() {
         </div>
       </section>
     </div>
+  )
+}
+
+function FragmentMeta({ title, detail, showDot }) {
+  return (
+    <>
+      <div className="hero-meta-item">
+        <strong>{title}</strong>
+        <span>{detail}</span>
+      </div>
+      {showDot && (
+        <span className="hero-meta-dot" aria-hidden="true">
+          /
+        </span>
+      )}
+    </>
   )
 }
