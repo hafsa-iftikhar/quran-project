@@ -83,40 +83,40 @@ const defaultPortfolioPillars = [
 const defaultShowcaseBooks = [
   {
     id: 'book-1',
-    title: 'The Qur’ān: Clear & Accessible',
+    title: 'The Quran Companion: Quran Wiki',
     image: book1Img,
-    link: '/products',
+    link: '/products/companion',
     badge: 'Featured',
   },
   {
     id: 'book-2',
-    title: 'Slipcase Collector’s Edition',
+    title: 'The Quran Project',
     image: book5Img,
-    link: '/products',
+    link: '/products/quran',
   },
   {
     id: 'book-3',
-    title: 'Surah Introductions & Themes',
+    title: 'Love of Allah',
     image: book2Img,
-    link: '/products',
+    link: '/products/salah',
   },
   {
     id: 'book-4',
-    title: 'Visual Appendices & Maps',
+    title: 'Scientific Truths and the Quran',
     image: book3Img,
-    link: '/products',
+    link: '/products/science',
   },
   {
     id: 'book-5',
-    title: 'Study & Reflection Notes',
+    title: 'God: There Is No Doubt',
     image: book4Img,
-    link: '/products',
+    link: '/products/god',
   },
   {
     id: 'book-6',
-    title: 'Gift & Library Presentation',
+    title: 'Kopah (The Quran Project Russian Translation)',
     image: book6Img,
-    link: '/products',
+    link: '/products/kopah',
   },
 ]
 

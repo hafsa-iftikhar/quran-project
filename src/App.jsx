@@ -7,6 +7,9 @@ import Home from './pages/Home';
 import About from './pages/About';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
+import PdfLibrary from './pages/PdfLibrary';
+import Apps from './pages/Apps.jsx';
+import AppDetails from './pages/AppDetails.jsx';
 
 function App() {
   return (
@@ -21,6 +24,9 @@ function App() {
             <Route path="/about" element={<About />} />
             <Route path="/products" element={<Products />} />
             <Route path="/products/:slug" element={<ProductDetail />} />
+            <Route path="/pdfs" element={<PdfLibrary />} />
+            <Route path="/apps" element={<Apps />} />
+            <Route path="/apps/:slug" element={<AppDetails />} />
           </Routes>
         </main>
       </div>

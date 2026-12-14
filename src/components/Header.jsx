@@ -79,7 +79,7 @@ export default function Header() {
           {/* Primary Action Button */}
           <div className="header-cta">
             <a
-              href="/products#pdfs"
+              href="/pdfs"
               className="header-btn"
               onClick={() => handleNavClick('Products')}
             >

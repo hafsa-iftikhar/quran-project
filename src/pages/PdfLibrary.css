@@ -1,0 +1,445 @@
+.pdf-lib-wrapper {
+  background-color: #FAF6F0;
+  color: #39291F;
+  padding: clamp(5.5rem, 7.5vw, 7.25rem) clamp(1rem, 3vw, 2.5rem) 6rem;
+  min-height: 90vh;
+}
+
+.pdf-lib-container {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+/* Editorial Header */
+.pdf-lib-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  margin-bottom: 2.25rem;
+  padding-bottom: 1.65rem;
+  border-bottom: 1px solid #DFD4C5;
+}
+
+.pdf-lib-header-main {
+  max-width: 680px;
+}
+
+.pdf-lib-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8A654E;
+  margin-bottom: 0.65rem;
+}
+
+.pdf-lib-title {
+  font-size: clamp(2.05rem, 3.8vw, 2.95rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: #39291F;
+  margin: 0 0 0.8rem;
+}
+
+.pdf-lib-subtitle {
+  font-size: 1rem;
+  line-height: 1.68;
+  color: #675244;
+  margin: 0;
+}
+
+/* Light Summary Strip */
+.pdf-lib-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.85rem 1.35rem;
+  background-color: #FFFFFF;
+  border: 1px solid #E5DBD0;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(57, 41, 31, 0.04);
+}
+
+.pdf-lib-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.pdf-lib-stat strong {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #39291F;
+}
+
+.pdf-lib-stat span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8A654E;
+}
+
+.pdf-lib-stat-divider {
+  width: 1px;
+  height: 28px;
+  background-color: #E5DBD0;
+}
+
+/* Search & Language Filter Toolbar */
+.pdf-lib-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid #E5DBD0;
+  margin-bottom: 1rem;
+}
+
+.pdf-lib-search {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 370px;
+}
+
+.pdf-lib-search svg {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: #8A654E;
+  pointer-events: none;
+}
+
+.pdf-lib-search input {
+  width: 100%;
+  padding: 0.68rem 0.95rem 0.68rem 2.45rem;
+  border-radius: 8px;
+  border: 1px solid #DFD4C5;
+  background-color: #FFFFFF;
+  color: #39291F;
+  font-size: 0.88rem;
+  outline: none;
+  box-shadow: 0 2px 6px rgba(57, 41, 31, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pdf-lib-search input::placeholder {
+  color: #9A8374;
+}
+
+.pdf-lib-search input:focus {
+  border-color: #9C7860;
+  box-shadow: 0 0 0 3px rgba(156, 120, 96, 0.14);
+}
+
+.pdf-lib-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pdf-lib-pill {
+  padding: 0.46rem 0.92rem;
+  border-radius: 999px;
+  border: 1px solid #DFD4C5;
+  background-color: #FFFFFF;
+  color: #675244;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pdf-lib-pill:hover {
+  border-color: #B4947E;
+  color: #39291F;
+  background-color: #F6F1EA;
+}
+
+.pdf-lib-pill.is-active {
+  background-color: #EFE7DC;
+  border-color: #9C7860;
+  color: #39291F;
+  font-weight: 600;
+}
+
+.pdf-lib-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #8A654E;
+  margin-bottom: 0.25rem;
+}
+
+/* Editorial Rows with Simple Divider Lines */
+.pdf-lib-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-lib-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1.5rem 2rem;
+  align-items: center;
+  padding: 1.65rem 0.9rem;
+  border-bottom: 1px solid #E5DBD0;
+  border-left: 3px solid transparent;
+  transition:
+    background-color 0.22s ease,
+    border-left-color 0.22s ease;
+}
+
+.pdf-lib-row:hover {
+  background-color: #F6F1EA;
+  border-left-color: #B4947E;
+}
+
+.pdf-lib-row:last-child {
+  border-bottom: none;
+}
+
+/* Number + Vertical Book Cover (No Box / No Background) */
+.pdf-lib-media {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.pdf-lib-index {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #A48B7B;
+  padding-top: 0.15rem;
+  user-select: none;
+}
+
+.pdf-lib-thumb-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  aspect-ratio: 2 / 3;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  text-decoration: none;
+}
+
+.pdf-lib-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: transparent;
+  filter: drop-shadow(0 8px 14px rgba(57, 41, 31, 0.12));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.pdf-lib-thumb-link:hover .pdf-lib-thumb {
+  transform: translateY(-3px) scale(1.03);
+  filter: drop-shadow(0 12px 18px rgba(57, 41, 31, 0.18));
+}
+
+/* Middle Book Details */
+.pdf-lib-info {
+  min-width: 0;
+}
+
+.pdf-lib-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8A654E;
+  margin-bottom: 0.45rem;
+}
+
+.pdf-lib-book-title {
+  font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: #39291F;
+  margin: 0 0 0.45rem;
+}
+
+.pdf-lib-book-title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.pdf-lib-book-title a:hover {
+  color: #8A654E;
+}
+
+.pdf-lib-desc {
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: #675244;
+  margin: 0;
+  max-width: 62ch;
+}
+
+/* Light PDF Download Buttons */
+.pdf-lib-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: flex-end;
+  max-width: 440px;
+}
+
+.pdf-lib-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.62rem 1.05rem;
+  border-radius: 8px;
+  border: 1px solid #D5C5B3;
+  background-color: #FFFFFF;
+  color: #39291F;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(57, 41, 31, 0.05);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pdf-lib-btn:hover {
+  background-color: #F4ECE1;
+  border-color: #A9866E;
+  transform: translateY(-1px);
+}
+
+.pdf-lib-btn-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Empty State */
+.pdf-lib-empty {
+  text-align: center;
+  padding: 3.5rem 1rem;
+  border-bottom: 1px solid #E5DBD0;
+  color: #675244;
+}
+
+.pdf-lib-reset {
+  margin-top: 0.85rem;
+  padding: 0.58rem 1.2rem;
+  border-radius: 8px;
+  border: 1px solid #D5C5B3;
+  background-color: #FFFFFF;
+  color: #39291F;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pdf-lib-reset:hover {
+  background-color: #F4ECE1;
+  border-color: #A9866E;
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+  .pdf-lib-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem 1.35rem;
+    padding: 1.4rem 0.5rem;
+  }
+
+  .pdf-lib-thumb-link {
+    width: 92px;
+  }
+
+  .pdf-lib-actions {
+    grid-column: 1 / -1;
+    max-width: 100%;
+    justify-content: flex-start;
+    padding-top: 0.25rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 562px) {
+  .pdf-lib-wrapper {
+    padding-top: 5rem;
+    padding-bottom: 4rem;
+  }
+
+  .pdf-lib-stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .pdf-lib-search {
+    max-width: 100%;
+  }
+
+  .pdf-lib-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.9rem 1rem;
+    padding: 1.25rem 0.25rem;
+  }
+
+  .pdf-lib-media {
+    gap: 0.5rem;
+  }
+
+  .pdf-lib-thumb-link {
+    width: 78px;
+  }
+
+  .pdf-lib-desc {
+    font-size: 0.88rem;
+  }
+
+  .pdf-lib-btn {
+    padding: 0.54rem 0.85rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .pdf-lib-filters {
+    gap: 0.35rem;
+  }
+
+  .pdf-lib-pill {
+    padding: 0.38rem 0.72rem;
+    font-size: 0.76rem;
+  }
+
+  .pdf-lib-actions {
+    gap: 0.45rem;
+  }
+
+  .pdf-lib-btn {
+    flex: 1 1 calc(50% - 0.25rem);
+    justify-content: center;
+  }
+}

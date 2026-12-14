@@ -1,0 +1,750 @@
+.apps-page {
+  background-color: #FAF6F0;
+  color: #39291F;
+  min-height: 100vh;
+}
+
+/* =========================================
+   SCROLL REVEAL ANIMATIONS
+   ========================================= */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0s),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0s);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-reveal-left {
+  opacity: 0;
+  transform: translateX(-28px);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0s),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0s);
+}
+
+.scroll-reveal-left.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.scroll-reveal-right {
+  opacity: 0;
+  transform: translateX(28px);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0s),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0s);
+}
+
+.scroll-reveal-right.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .scroll-reveal-left,
+  .scroll-reveal-right {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* =========================================
+   SECTION 1: HERO WITH FOLIO ANIMATIONS
+   ========================================= */
+.apps-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 75vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 1.5rem 4.5rem;
+  background-color: #1c140f;
+  background-image:
+    linear-gradient(
+      145deg,
+      rgba(41, 26, 17, 0.72) 0%,
+      rgba(58, 39, 28, 0.64) 52%,
+      rgba(49, 31, 21, 0.76) 100%
+    ),
+    radial-gradient(
+      circle at 50% 35%,
+      rgba(20, 14, 10, 0.25) 0%,
+      rgba(20, 14, 10, 0.55) 75%
+    ),
+    url('../assets/images/productbg.webp');
+  background-size: cover, cover, cover;
+  background-position: center, center, center;
+  background-repeat: no-repeat;
+  color: #fffcf7;
+  text-align: center;
+  isolation: isolate;
+}
+
+.apps-hero-inner {
+  position: relative;
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+  perspective: 900px;
+}
+
+.apps-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f5dfb9;
+  margin: 0 0 1rem;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  clip-path: inset(0 100% 0 0);
+  animation: folioLineReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+.apps-eyebrow::before,
+.apps-eyebrow::after {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: rgba(245, 223, 185, 0.75);
+}
+
+.apps-title {
+  font-size: clamp(2.25rem, 5vw, 3.6rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+  margin: 0 0 1.15rem;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.72);
+  transform-origin: top center;
+  opacity: 0;
+  transform: rotateX(-24deg) translateY(24px) scale(0.97);
+  animation: folioPageUnfold 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+}
+
+.apps-title span {
+  display: block;
+  font-size: 0.54em;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: #f3e4cb;
+  margin-top: 0.55rem;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.7);
+}
+
+.apps-subtitle {
+  max-width: 610px;
+  margin: 0 auto;
+  font-size: 1.02rem;
+  color: #efe2ce;
+  line-height: 1.7;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(4px);
+  animation: folioCaptionSettle 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.38s forwards;
+}
+
+@keyframes folioLineReveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.3;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@keyframes folioPageUnfold {
+  from {
+    opacity: 0;
+    transform: rotateX(-24deg) translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+@keyframes folioCaptionSettle {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* =========================================
+   SECTION 2: STUDIO MOBILE MOCKUPS
+   ========================================= */
+.apps-showcase {
+  padding: clamp(2.75rem, 4.5vw, 3.75rem) clamp(1rem, 2.5vw, 2rem) 4rem;
+  background-color: #fdfcfa;
+}
+
+.apps-showcase-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.apps-showcase-head {
+  text-align: center;
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.apps-section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8A654E;
+  margin-bottom: 0.5rem;
+}
+
+.apps-section-eyebrow::before,
+.apps-section-eyebrow::after {
+  content: "";
+  width: 20px;
+  height: 1px;
+  background-color: rgba(138, 101, 78, 0.45);
+}
+
+.apps-section-title {
+  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: #39291F;
+  margin: 0;
+}
+
+/* 3 Columns with tighter gap */
+.apps-phones-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.15rem, 2vw, 1.75rem);
+  align-items: start;
+}
+
+.app-phone-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.app-phone-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 325px;
+  text-decoration: none;
+  outline: none;
+}
+
+/* Studio iPhone Mockup — wider & slightly shorter profile */
+.iphone-mockup {
+  position: relative;
+  width: 100%;
+  max-height: 630px;
+  aspect-ratio: 9 / 15;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-phone-item:hover .iphone-mockup,
+.app-phone-link:focus-visible .iphone-mockup {
+  transform: translateY(-8px);
+}
+
+/* Side Hardware Buttons */
+.iphone-btn-silent,
+.iphone-btn-vol-up,
+.iphone-btn-vol-down,
+.iphone-btn-power {
+  position: absolute;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, #57514d 0%, #2a2624 100%);
+  pointer-events: none;
+}
+
+.iphone-btn-silent {
+  left: -3px;
+  top: 17%;
+  width: 3px;
+  height: 22px;
+}
+
+.iphone-btn-vol-up {
+  left: -3px;
+  top: 25%;
+  width: 3px;
+  height: 40px;
+}
+
+.iphone-btn-vol-down {
+  left: -3px;
+  top: 34%;
+  width: 3px;
+  height: 40px;
+}
+
+.iphone-btn-power {
+  right: -3px;
+  top: 28%;
+  width: 3px;
+  height: 58px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(270deg, #57514d 0%, #2a2624 100%);
+}
+
+/* Outer Titanium/Graphite Chassis */
+.iphone-chassis {
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  border-radius: 44px;
+  background: linear-gradient(
+    145deg,
+    #68615c 0%,
+    #24201e 28%,
+    #141211 55%,
+    #45403c 85%,
+    #23201e 100%
+  );
+  box-shadow:
+    0 20px 38px -12px rgba(28, 20, 15, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+}
+
+/* Inner Black Glass Bezel */
+.iphone-bezel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 9px;
+  border-radius: 40px;
+  background-color: #11100f;
+}
+
+/* Top Island */
+.iphone-island {
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 74px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: #090808;
+  z-index: 3;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 0 4px rgba(0, 0, 0, 0.9);
+}
+
+/* Subtle camera lens dot inside island */
+.iphone-island::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2b3b5c 0%, #0b0e17 75%);
+}
+
+/* Screen Viewport */
+.iphone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 32px;
+  overflow: hidden;
+  background-color: #FAF6F0;
+}
+
+.iphone-screen-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+/* Bottom Home Bar */
+.iphone-home-indicator {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 88px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.45);
+  mix-blend-mode: difference;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Soft Ground Shadow Below Each Phone */
+.iphone-ground-shadow {
+  width: 74%;
+  height: 14px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(57, 41, 31, 0.24) 0%, transparent 72%);
+  filter: blur(4px);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.app-phone-item:hover .iphone-ground-shadow {
+  transform: scale(0.92);
+  opacity: 0.75;
+}
+
+/* App Name Caption Below Mockup */
+.app-phone-caption {
+  margin-top: 0.75rem;
+  max-width: 325px;
+}
+
+.app-phone-platform {
+  
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8A654E;
+  margin-bottom: 0.25rem;
+}
+
+.app-phone-name {
+  font-size: 1.15rem;
+  text-transform: capitalize;
+  font-family: 'Tw Cen MT', sans-serif;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+  color: #39291F;
+  margin: 0;
+}
+
+.app-phone-name a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  color: inherit;
+  text-decoration: none;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid transparent;
+  transition: color 0.22s ease, border-color 0.22s ease;
+}
+
+.app-phone-item:hover .app-phone-name a,
+.app-phone-name a:hover,
+.app-phone-name a:focus-visible {
+  color: #70513E;
+  border-bottom-color: #B4947E;
+}
+
+.app-name-arrow {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1;
+  color: #8A654E;
+  transform: translateY(-0.04em);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s ease;
+}
+
+.app-phone-item:hover .app-name-arrow,
+.app-phone-name a:hover .app-name-arrow,
+.app-phone-name a:focus-visible .app-name-arrow {
+  color: #39291F;
+  transform: translate(3px, -0.04em);
+}
+
+/* =========================================
+   RESPONSIVE BREAKPOINTS
+   ========================================= */
+@media (max-width: 992px) {
+  .apps-phones-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.25rem;
+  }
+
+  .app-phone-link {
+    max-width: 300px;
+  }
+}
+
+@media (max-width: 640px) {
+  .apps-hero {
+    min-height: 62vh;
+    padding: 5.5rem 1.25rem 3.5rem;
+  }
+
+  .apps-showcase {
+    padding: 2.25rem 1rem 3.25rem;
+  }
+
+  .apps-phones-row {
+    grid-template-columns: 1fr;
+    gap: 1.85rem;
+  }
+
+  .app-phone-link {
+    max-width: 305px;
+  }
+
+  .iphone-chassis {
+    border-radius: 40px;
+  }
+
+  .iphone-bezel {
+    border-radius: 36px;
+    padding: 8px;
+  }
+
+  .iphone-screen {
+    border-radius: 28px;
+  }
+}
+
+/* =========================================
+   SECTION 3: LEFT IMAGE & RIGHT TEXT
+   ========================================= */
+.apps-story {
+  padding: clamp(3.5rem, 6vw, 5.25rem) clamp(1rem, 2.5vw, 2rem);
+  background-color: #f7f4ee;
+  border-top: 1px solid #E3D8CA;
+  border-bottom: 1px solid #E3D8CA;
+  overflow-x: clip;
+}
+
+.apps-story-container {
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.apps-story-media {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.apps-story-img {
+  width: 100%;
+  min-height: 360px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  display: block;
+}
+
+.apps-story-content {
+  max-width: 540px;
+}
+
+.apps-story-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8A654E;
+  margin-bottom: 0.65rem;
+}
+
+.apps-story-title {
+  font-size: clamp(1.65rem, 2.9vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #39291F;
+  margin: 0 0 1rem;
+}
+
+.apps-story-text {
+  font-size: 0.97rem;
+  line-height: 1.72;
+  color: #675244;
+  margin: 0 0 1rem;
+}
+
+.apps-story-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+  padding: 0.65rem 1.15rem;
+  border-radius: 8px;
+  border: 1px solid #D5C5B3;
+  background-color: #FFFFFF;
+  color: #39291F;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.apps-story-link:hover {
+  background-color: #FAF6F0;
+  border-color: #A9866E;
+  transform: translateY(-1px);
+}
+
+/* =========================================
+   SECTION 4: WHY USE OUR APP (HORIZONTAL)
+   ========================================= */
+.apps-highlights {
+  padding: clamp(3.75rem, 6vw, 5.5rem) clamp(1rem, 2.5vw, 2rem) 5.5rem;
+  background-color: #fdfcfa;
+}
+
+.apps-highlights-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.apps-highlights-head {
+  margin-bottom: 2.25rem;
+}
+
+.apps-highlights-heading {
+  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #39291F;
+  margin: 0;
+}
+
+.apps-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid #DFD4C5;
+}
+
+.apps-highlight-item {
+  padding-right: 1rem;
+}
+
+.apps-highlight-num {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #8A654E;
+  margin-bottom: 0.45rem;
+}
+
+.apps-highlight-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: #39291F;
+  margin: 0 0 0.45rem;
+}
+
+.apps-highlight-text {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #675244;
+  margin: 0;
+}
+
+.apps-cross-banner {
+  margin-top: 2.75rem;
+  padding: 1.35rem 1.75rem;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  border: 1px solid #E5DBD0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.apps-cross-text {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #5C473A;
+}
+
+.apps-cross-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid #D5C5B3;
+  background-color: #FAF6F0;
+  color: #39291F;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.apps-cross-link:hover {
+  background-color: #F2E8DC;
+  border-color: #A9866E;
+}
+
+@media (max-width: 900px) {
+  .apps-story-container {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .apps-story-content {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .apps-highlights-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .apps-highlight-item {
+    padding-right: 0;
+  }
+}

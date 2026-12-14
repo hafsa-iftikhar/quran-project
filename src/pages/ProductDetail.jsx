@@ -70,8 +70,9 @@ const bookSpecsBySlug = {
       'God: There is No Doubt! presents the case for the existence of God grounded in reason and evidence. It confronts the major atheist arguments head-on, exposing their flaws and inconsistencies, and demonstrates that belief in God is not a matter of blind faith but the most rational conclusion to which the evidence leads - evidence that is not merely plausible but undeniable. Structured across thirteen carefully developed chapters, it takes the reader on a journey from doubt to certainty.',
       'Written for sincere seekers of truth, God: There Is No Doubt! demonstrates that the signs of God are everywhere, within the human soul and across the cosmos. Doubt may obscure the heart, but reason, revelation and reality all converge on a single conclusion: God is and in this, there is no doubt.',
     ],
-    pdfUrl: '/pdfs/god-there-is-no-doubt.pdf',
-    kindleUrl: 'https://www.amazon.com',
+    pdfUrl: '/pdfs/God-thereisnodoubt.pdf',
+    pdfs: [],
+    kindleUrl: 'https://www.amazon.co.uk/dp/B0GJ2XGM7X',
   },
   hadith: {
     title: '40 Hadiths sur le Coran (French)',
@@ -115,7 +116,8 @@ const bookSpecsBySlug = {
       "Les récits qui constituent ce recueil ont été choisis dans le but premier d'établir des postulats de base dans notre esprit. À l'heure des plus virulentes tribulations (fitan), où les érudits, sages défenseurs de la vérité sont persécutés, réduits au silence, emprisonnés ou même tués ; où la masse des musulmans comprend mal sa responsabilité vis-à-vis du Saint Coran, nous espérons, plaise à Dieu, que cette anthologie sera d'un apport notable à l'éveil des consciences. Un commentaire audio des principaux hadiths, présenté au cours d'une conférence, ainsi que la version PDF du livre sont disponibles et téléchargeables, librement et sans contrepartie, sur le site www.quranproject.org",
       "Le lecteur, au terme de l'analyse de cette collection de hadiths, pourra en tirer le bon conseil, à l'intention de l'Adepte du Saint Coran (Hâmil al-Qur'ân). Le livre, dans son enchaînement, présente de prime abord la conduite à tenir dans l'apprentissage et l'examen du Texte coranique ; puis il examine l'authenticité des récits et enfin, il clôture l'ouvrage avec une liste de supplications tirées du Saint Coran.",
     ],
-    pdfUrl: '/pdfs/40-hadith-on-the-quran.pdf',
+    pdfUrl: '/pdfs/40 Hadith - French.pdf',
+    pdfs: [],
     kindleUrl: 'https://www.amazon.com',
   },
   companion: {
@@ -136,7 +138,8 @@ const bookSpecsBySlug = {
       "The book is based on Qur'an Wiki, which started as an online project with the aim of consolidating the best available data relating to every Surah and Ayat of the Qur'an. Information on the themes of the Surahs, connections and relationships between them, important key words, background reasons for revelation, relevant hadith, lessons and guidance along with tools such as line-graphs, pie-charts, manuscripts, dictionaries, multiple Qur'anic commentaries in English and Arabic, were combined together to produce a treasure-trove of information.",
       "The book includes all 114 Surah overviews and serves as a handbook/companion to the study of the Qur'an.",
     ],
-    pdfUrl: '/pdfs/quran-companion-wiki.pdf',
+    pdfUrl: '/pdfs/QuranWiki.pdf',
+    pdfs: [],
     kindleUrl: 'https://www.amazon.com',
   },
   quran: {
@@ -169,8 +172,9 @@ const bookSpecsBySlug = {
       '"The actual book was superb. It was beautifully designed and surprisingly fragrant. The layout inside is clear, crisp and uncomplicated. I\'m very happy with it."',
       '"Thank you so much, I ordered a Quran (translation) over a year ago, and after reading I reverted to Islam, previously I was Christian. I am so happy. Thank you."',
     ],
-    pdfUrl: '/pdfs/the-quran-project-english.pdf',
-    kindleUrl: 'https://www.amazon.com',
+    pdfUrl: '/pdfs/thequran.pdf',
+    pdfs: [],
+    kindleUrl: 'https://www.amazon.co.uk/Quran-Project-B-al-Mehri-ebook/dp/B087FBP47D/ref=sr_1_1?dchild=1&qid=1593131877&refinements=p_27%3AThe%20Quran%20Project%20A.B.%20al-Mehri&s=digital-text&sr=1-1&text=The%20Quran%20Project%20A.B.%20al-Mehri',
   },
   coranul: {
     title: 'Coranul (The Quran Project Romanian Translation)',
@@ -184,7 +188,8 @@ const bookSpecsBySlug = {
       'Părțile introductive, precum și capitolele finale au fost traduse din a 8-a ediție a cărții în limba engleză, iar traducerea Coranului, din limba arabă.',
       'Dorim să le mulțumim pentru efort și dedicare tuturor celor implicați în acest proiect. Fie ca Allah să o accepte (amin).',
     ],
-    pdfUrl: '/pdfs/coranul-romanian.pdf',
+    pdfUrl: '/pdfs/Coranu.pdf',
+    pdfs: [],
     kindleUrl: 'https://www.amazon.com',
   },
   elcoran: {
@@ -215,7 +220,8 @@ const bookSpecsBySlug = {
       '“El libro en sí es excelente. Está bellamente diseñado y sorprendentemente tiene una fragancia agradable. El formato interior es claro, limpio y sencillo. Estoy muy contento con él.”',
       '“Muchas gracias. Pedí un Corán (traducción) hace más de un año y, después de leerlo, me convertí al Islam; antes era cristiana. Estoy muy feliz. Gracias.”',
     ],
-    pdfUrl: '/pdfs/el-coran-spanish.pdf',
+    pdfUrl: '/pdfs/El-Coran.pdf',
+    pdfs: [],
     kindleUrl: 'https://www.amazon.com',
   },
   prayer: {
@@ -230,7 +236,8 @@ const bookSpecsBySlug = {
       "This book is the printed companion to the Muslim Prayer App, developed by The Qur'an Project. Designed to guide Muslims through the essentials of Salah, it covers everything from Wudu and prayer times to the words and movements of each prayer—presented in both Arabic and English. Whether you are learning to pray for the first time or looking to deepen your understanding, this book serves as a clear, accessible and authentic reference for daily prayer.",
       'Weblink for App: https://muslimprayerapp.com/',
     ],
-    pdfUrl: '/pdfs/muslim-prayer-guide.pdf',
+    pdfUrl: '/pdfs/PrayerGuide.pdf',
+    pdfs: [],
     kindleUrl: 'https://www.amazon.com',
   },
   amour: {
@@ -245,7 +252,8 @@ const bookSpecsBySlug = {
     longDescription: [
       'Ce livre met en lumière les dimensions spirituelles de la Salah et constitue une aide précieuse pour celles et ceux qui souhaitent améliorer la qualité de leur prière et se rapprocher d’Allah Tout-Puissant.',
     ],
-    pdfUrl: '/pdfs/amour-d-allah-french.pdf',
+    pdfUrl: '/pdfs/loveofAllahFrench.pdf',
+    pdfs: [],
     kindleUrl: 'https://www.amazon.com',
   },
   kopah: {
@@ -276,7 +284,8 @@ const bookSpecsBySlug = {
       'Сама книга была великолепной. Она прекрасно оформлена и, что удивительно, приятно пахнет. Вёрстка внутри чёткая, ясная и несложная. Я очень доволен.',
       'Большое спасибо! Я заказал Коран (в переводе) более года назад, и после прочтения я принял ислам — раньше я был христианином. Я так счастлив. Спасибо!',
     ],
-    pdfUrl: '/pdfs/koran-russian.pdf',
+    pdfUrl: '/pdfs/Kopah.pdf',
+    pdfs: [],
     kindleUrl: 'https://www.amazon.com',
   },
   hajj: {
@@ -292,6 +301,7 @@ const bookSpecsBySlug = {
       'A simple guide to performing Umrah and Hajj step-by-step, tailored to help you seek the pleasure of Allah. Embark on your spiritual journey using the Umrah and Hajj Guide from the Quran Project.',
     ],
     pdfUrl: '/pdfs/umrah-and-hajj-guide.pdf',
+    pdfs: [],
     kindleUrl: 'https://www.amazon.com',
   },
   koranen: {
@@ -315,7 +325,8 @@ const bookSpecsBySlug = {
       'Det tog mig næsten to år at acceptere islam, fordi al min research var spredt ud over forskellige bøger. Alhamdulillah, med udgivelsen af denne smukke Koran (i oversættelse) er alt det nødvendige samlet på dens sider i en enkel, inspirerende og informativ form.',
       'Koranoversættelsen fra Quran Project viste sig at være en fantastisk læseoplevelse, især de indledende kapitler, som hjælper med at forstå årsagerne til åbenbaringerne.',
     ],
-    pdfUrl: '/pdfs/koranen-danish.pdf',
+    pdfUrl: '/pdfs/KORANEN.pdf',
+    pdfs: [],
     kindleUrl: 'https://www.amazon.com',
   },
   salah: {
@@ -337,8 +348,15 @@ const bookSpecsBySlug = {
       'However, it is not only the Prayer’s obligatory nature that should compel us to tend to it. This would be an incomplete intention. The prayer is an act that brings such a satisfying comfort, a true quenching of that spiritual thirst! Your body maybe on earth, but your soul is floating around The Most Merciful’s Throne! Prayer is God’s greatest gift to us. In it is the peace and true happiness that we all yearn and search for. Every position has a special meaning and a unique significance, so that with every position we move to, we are transported into a new and different scene. These transitions help our minds to stay aware of and internalize the words we utter. These transitions help our hearts to stay alive throughout our Prayer - alive with alternating feelings and emotions before God; those of love, hope, fear, and humility.',
       'Finally remember this: The sweetness of this life lies in remembering Him, the sweetness of the next life lies in seeing Him! When you proceed for prayer, go because you love Him, go because you miss Him and long to be with Him. Feel your heart flutter. Only then, will you be on your way to attaining that inner peace and comfort Prayer was prescribed for.',
     ],
-    pdfUrl: '/pdfs/love-of-allah-salah.pdf',
-    kindleUrl: 'https://www.amazon.com',
+    // Replace these 3 PDF paths/labels with your actual files in public/pdfs/
+    pdfs: [
+      { label: 'English Edition (PDF)', url: '/pdfs/loveofAllah.pdf' },
+      { label: 'Spanish Edition (PDF)', url: '/pdfs/loveofAllah-SPANISH VERSION.pdf' },
+      { label: 'Turkish Translation (PDF)', url: '/pdfs/loveofAllah-Turkish Translation.pdf' },
+      { label: 'Urdu Edition (PDF)', url: '/pdfs/loveofAllah-Urdu.pdf' },
+    ],
+    pdfUrl: '/pdfs/loveofAllah.pdf',
+    kindleUrl: 'https://www.amazon.co.uk/dp/B0GRWK6BY9',
   },
   science: {
     title: 'Scientific Truths and the Quran',
@@ -375,14 +393,21 @@ const bookSpecsBySlug = {
       "It is filled with important facts which were revealed at a point in human history when no man could possibly have known them. The Qur'an speaks about the origins of the universe, workings of celestial bodies, stages of embryonic human development, behavioural patterns of species, historical and archaeological truths, etc. The Qur'an contains over 6,000 Ayat [verses] with over 70,000 words, yet it is a fact that not a single word, phrase, sentence or topic needs to be revised.",
       "It is also the case that a writer usually has knowledge of a specific subject or a few related subjects. For example, one can write about history or economics or philosophy or physics etc. But it is not possible for a human being to write simultaneously on a great variety of different subjects with such in-depth and accurate information. Even a casual reader finds that the Qur'an discusses an array of subjects with the accuracy and precision to make them appear to be the observations of an eye witness expert.",
     ],
-    pdfUrl: '/pdfs/scientific-truths-and-the-quran.pdf',
-    kindleUrl: 'https://www.amazon.com',
+    // Replace these 3 PDF paths/labels with your actual files in public/pdfs/
+    pdfs: [
+      { label: 'English Edition (PDF)', url: '/pdfs/Scientifictruths.pdf' },
+      { label: 'Spanish Edition (PDF)', url: '/pdfs/Scientifictruths(Spanish).pdf' },
+      { label: 'Portuguese Edition (PDF)', url: '/pdfs/Scientifictruths(Portuguese).pdf' },
+    ],
+    pdfUrl: '/pdfs/Scientifictruths.pdf',
+    kindleUrl: 'https://www.amazon.co.uk/Scientific-Truths-Quran-Project-ebook/dp/B086XJS5X1/ref=sr_1_4?dchild=1&qid=1593132964&refinements=p_27%3AThe+Quran+Project+A.B.+al-Mehri&s=digital-text&sr=1-4&text=The+Quran+Project+A.B.+al-Mehri',
   },
 }
 
 const buildBookData = (base, slugKey) => {
   if (!base) return null
   const spec = bookSpecsBySlug[slugKey || base.slug] || {}
+  const pdfList = Array.isArray(spec.pdfs) ? spec.pdfs : []
   return {
     ...base,
     title: spec.title || base.title,
@@ -394,7 +419,8 @@ const buildBookData = (base, slugKey) => {
     audience: spec.audience || [],
     whatsInside: spec.whatsInside || [],
     longDescription: spec.longDescription || [base.shortDescription],
-    pdfUrl: spec.pdfUrl || '',
+    pdfs: pdfList,
+    pdfUrl: pdfList[0]?.url || spec.pdfUrl || '',
     kindleUrl: spec.kindleUrl || '',
   }
 }
@@ -420,6 +446,10 @@ export default function ProductDetail() {
       .then((data) => {
         if (!active || !data) return
         const localBuilt = buildBookData(localBase, slug)
+        const mergedPdfs =
+          Array.isArray(data.pdfs) && data.pdfs.length > 0
+            ? data.pdfs
+            : localBuilt?.pdfs || []
         setBook({
           id: data._id || localBuilt?.id,
           slug: data.slug || slug,
@@ -446,7 +476,8 @@ export default function ProductDetail() {
               : typeof data.longDescription === 'string'
                 ? [data.longDescription]
                 : localBuilt?.longDescription || [],
-          pdfUrl: data.pdfUrl || localBuilt?.pdfUrl || '',
+          pdfs: mergedPdfs,
+          pdfUrl: data.pdfUrl || mergedPdfs[0]?.url || localBuilt?.pdfUrl || '',
           kindleUrl: data.kindleUrl || localBuilt?.kindleUrl || '',
           image: getSanityImg(data.image, localBuilt?.image || ''),
         })
@@ -483,6 +514,7 @@ export default function ProductDetail() {
   }
 
   const hasSpecs = Boolean(book.dimensions || book.weight || book.pages)
+  const primaryPdfUrl = (book.pdfs && book.pdfs[0]?.url) || book.pdfUrl || ''
 
   return (
     <main className="pdp-wrapper">
@@ -556,7 +588,7 @@ export default function ProductDetail() {
               <div className="pdp-pdf-group" ref={dropdownRef}>
                 <div className="pdp-split-control">
                   <a
-                    href={book.pdfUrl || '#'}
+                    href={primaryPdfUrl || '#'}
                     download
                     target="_blank"
                     rel="noopener noreferrer"
@@ -587,23 +619,41 @@ export default function ProductDetail() {
 
                 {pdfMenuOpen && (
                   <div className="pdp-popover">
-                    <a
-                      href={book.pdfUrl || '#'}
-                      download
-                      onClick={() => setPdfMenuOpen(false)}
-                    >
-                      <span>Save PDF File</span>
-                      <small>Direct Download</small>
-                    </a>
-                    <a
-                      href={book.pdfUrl || '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setPdfMenuOpen(false)}
-                    >
-                      <span>Open in Reader</span>
-                      <small>New Tab</small>
-                    </a>
+                    {book.pdfs && book.pdfs.length > 0 ? (
+                      book.pdfs.map((item, idx) => (
+                        <a
+                          key={idx}
+                          href={item.url}
+                          download
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setPdfMenuOpen(false)}
+                        >
+                          <span>{item.label}</span>
+                          <small>Download / Open PDF</small>
+                        </a>
+                      ))
+                    ) : (
+                      <>
+                        <a
+                          href={book.pdfUrl || '#'}
+                          download
+                          onClick={() => setPdfMenuOpen(false)}
+                        >
+                          <span>Save PDF File</span>
+                          <small>Direct Download</small>
+                        </a>
+                        <a
+                          href={book.pdfUrl || '#'}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setPdfMenuOpen(false)}
+                        >
+                          <span>Open in Reader</span>
+                          <small>New Tab</small>
+                        </a>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
