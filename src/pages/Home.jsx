@@ -124,30 +124,30 @@ const defaultShowcaseBooks = [
 const defaultFeaturedApps = [
   {
     id: 'app-1',
-    name: 'Qur’ān Companion',
+    name: 'The Quran Project App',
     platform: 'iOS & Android',
     description:
       'Daily reading tracker, bookmarked reflections, and audio recitation in a distraction-free interface.',
     image: app1Img,
-    link: '/apps',
+    link: '/apps/quran-project-app',
   },
   {
     id: 'app-2',
-    name: 'Surah Explorer',
+    name: 'The Muslim Prayer Guide',
     platform: 'Web & Mobile',
     description:
       'Interactive chapter themes, revelation context, and quick visual index for structured study.',
     image: app2Img,
-    link: '/apps',
+    link: '/apps/muslim-prayer-app',
   },
   {
     id: 'app-3',
-    name: 'Daily Verse & Notes',
+    name: 'Umrah & Hajj Guide',
     platform: 'iOS & Android',
     description:
       'Curated verses with modern English translation and personal study notes synced across devices.',
     image: app3Img,
-    link: '/apps',
+    link: '/apps/umrah-hajj-guide',
   },
 ]
 
