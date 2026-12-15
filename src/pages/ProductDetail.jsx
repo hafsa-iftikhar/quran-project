@@ -348,7 +348,6 @@ const bookSpecsBySlug = {
       'However, it is not only the Prayer’s obligatory nature that should compel us to tend to it. This would be an incomplete intention. The prayer is an act that brings such a satisfying comfort, a true quenching of that spiritual thirst! Your body maybe on earth, but your soul is floating around The Most Merciful’s Throne! Prayer is God’s greatest gift to us. In it is the peace and true happiness that we all yearn and search for. Every position has a special meaning and a unique significance, so that with every position we move to, we are transported into a new and different scene. These transitions help our minds to stay aware of and internalize the words we utter. These transitions help our hearts to stay alive throughout our Prayer - alive with alternating feelings and emotions before God; those of love, hope, fear, and humility.',
       'Finally remember this: The sweetness of this life lies in remembering Him, the sweetness of the next life lies in seeing Him! When you proceed for prayer, go because you love Him, go because you miss Him and long to be with Him. Feel your heart flutter. Only then, will you be on your way to attaining that inner peace and comfort Prayer was prescribed for.',
     ],
-    // Replace these 3 PDF paths/labels with your actual files in public/pdfs/
     pdfs: [
       { label: 'English Edition (PDF)', url: '/pdfs/loveofAllah.pdf' },
       { label: 'Spanish Edition (PDF)', url: '/pdfs/loveofAllah-SPANISH VERSION.pdf' },
@@ -393,7 +392,6 @@ const bookSpecsBySlug = {
       "It is filled with important facts which were revealed at a point in human history when no man could possibly have known them. The Qur'an speaks about the origins of the universe, workings of celestial bodies, stages of embryonic human development, behavioural patterns of species, historical and archaeological truths, etc. The Qur'an contains over 6,000 Ayat [verses] with over 70,000 words, yet it is a fact that not a single word, phrase, sentence or topic needs to be revised.",
       "It is also the case that a writer usually has knowledge of a specific subject or a few related subjects. For example, one can write about history or economics or philosophy or physics etc. But it is not possible for a human being to write simultaneously on a great variety of different subjects with such in-depth and accurate information. Even a casual reader finds that the Qur'an discusses an array of subjects with the accuracy and precision to make them appear to be the observations of an eye witness expert.",
     ],
-    // Replace these 3 PDF paths/labels with your actual files in public/pdfs/
     pdfs: [
       { label: 'English Edition (PDF)', url: '/pdfs/Scientifictruths.pdf' },
       { label: 'Spanish Edition (PDF)', url: '/pdfs/Scientifictruths(Spanish).pdf' },
@@ -432,11 +430,14 @@ export default function ProductDetail() {
 
   const [book, setBook] = useState(initialBook)
   const [pdfMenuOpen, setPdfMenuOpen] = useState(false)
+  const [printNotice, setPrintNotice] = useState('')
   const dropdownRef = useRef(null)
+  const printFrameRef = useRef(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
     setPdfMenuOpen(false)
+    setPrintNotice('')
     const localBase = defaultBooks.find((b) => b.slug === slug) || null
     setBook(buildBookData(localBase, slug))
 
@@ -516,6 +517,44 @@ export default function ProductDetail() {
   const hasSpecs = Boolean(book.dimensions || book.weight || book.pages)
   const primaryPdfUrl = (book.pdfs && book.pdfs[0]?.url) || book.pdfUrl || ''
 
+  const handlePrintPdf = (url = primaryPdfUrl) => {
+    if (!url) {
+      setPrintNotice('No PDF file is attached to this edition yet.')
+      return
+    }
+
+    setPrintNotice('')
+
+    const iframe = printFrameRef.current
+    if (!iframe) {
+      window.open(url, '_blank', 'noopener,noreferrer')
+      return
+    }
+
+    const triggerFramePrint = () => {
+      try {
+        const win = iframe.contentWindow
+        if (!win) {
+          window.open(url, '_blank', 'noopener,noreferrer')
+          return
+        }
+        win.focus()
+        win.print()
+      } catch {
+        window.open(url, '_blank', 'noopener,noreferrer')
+        setPrintNotice(
+          'Opened PDF in a new tab—use your browser print dialog (Ctrl/Cmd + P) to print.'
+        )
+      }
+    }
+
+    iframe.onload = () => {
+      setTimeout(triggerFramePrint, 250)
+    }
+
+    iframe.src = url
+  }
+
   return (
     <main className="pdp-wrapper">
       <div className="pdp-container">
@@ -583,7 +622,7 @@ export default function ProductDetail() {
               </div>
             )}
 
-            {/* Download & Kindle Action Bar */}
+            {/* Download, Print & Kindle Action Bar */}
             <div className="pdp-actions">
               <div className="pdp-pdf-group" ref={dropdownRef}>
                 <div className="pdp-split-control">
@@ -621,17 +660,27 @@ export default function ProductDetail() {
                   <div className="pdp-popover">
                     {book.pdfs && book.pdfs.length > 0 ? (
                       book.pdfs.map((item, idx) => (
-                        <a
-                          key={idx}
-                          href={item.url}
-                          download
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setPdfMenuOpen(false)}
-                        >
-                          <span>{item.label}</span>
-                          <small>Download / Open PDF</small>
-                        </a>
+                        <div key={idx} className="pdp-popover-item">
+                          <a
+                            href={item.url}
+                            download
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setPdfMenuOpen(false)}
+                          >
+                            <span>{item.label}</span>
+                            <small>Download / Open PDF</small>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPdfMenuOpen(false)
+                              handlePrintPdf(item.url)
+                            }}
+                          >
+                            Print edition
+                          </button>
+                        </div>
                       ))
                     ) : (
                       <>
@@ -669,7 +718,43 @@ export default function ProductDetail() {
                   <span>Read on Kindle</span>
                 </a>
               )}
+
+              <button
+                type="button"
+                onClick={() => handlePrintPdf(primaryPdfUrl)}
+                disabled={!primaryPdfUrl}
+                className="pdp-print-btn"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 6 2 18 2 18 9" />
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                  <rect x="6" y="14" width="12" height="8" />
+                </svg>
+                <span>Print Book</span>
+              </button>
             </div>
+
+            {printNotice && (
+              <p className="pdp-print-notice" role="status">
+                {printNotice}
+              </p>
+            )}
+
+            <iframe
+              ref={printFrameRef}
+              title="Book PDF Print Frame"
+              style={{ display: 'none' }}
+            />
           </div>
         </section>
 

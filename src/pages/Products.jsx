@@ -17,6 +17,9 @@ import book10Img from '../assets/images/product10.webp'
 import book11Img from '../assets/images/product11.webp'
 import book12Img from '../assets/images/product12.webp'
 import book13Img from '../assets/images/product13.3.webp'
+import appScreen1 from '../assets/images/screen1.1.webp'
+import appScreen2 from '../assets/images/screen2.1.webp'
+import appScreen3 from '../assets/images/screen3.1.webp'
 
 const builder = imageUrlBuilder(client)
 const getSanityImg = (source, fallback) => {
@@ -38,6 +41,12 @@ const ALL_PRODUCTS_QUERY = `*[_type == "book" || _type == "product"] | order(_cr
   shortDescription,
   image
 }`
+
+const APP_ROUTE_BY_ID = {
+  '14': '/apps/umrah-hajj-guide',
+  '15': '/apps/quran-project-app',
+  '16': '/apps/muslim-prayer-app',
+}
 
 export const defaultBooks = [
   {
@@ -183,7 +192,50 @@ export const defaultBooks = [
       'In this publication from the Quran Project, some of the most significant scientific truths foretold in the Quran are analysed.',
     image: book13Img,
   },
+  {
+    id: '14',
+    slug: 'umrah-hajj-guide',
+    href: '/apps/umrah-hajj-guide',
+    title: 'Umrah and Hajj Guide',
+    format: 'APP',
+    language: 'iOS & Android',
+    badge: 'App',
+    shortDescription:
+      'A simple guide to performing Umrah and Hajj step-by-step, tailored to help you seek the pleasure of Allah. Embark on your spiritual journey using the Umrah and Hajj Guide from the Quran Project',
+    image: appScreen1,
+  },
+  {
+    id: '15',
+    slug: 'quran-project-app',
+    href: '/apps/quran-project-app',
+    title: 'The Quran Project App (official)',
+    format: 'APP',
+    language: 'iOS & Android',
+    badge: 'New',
+    shortDescription:
+      'A thoughtfully designed app that makes engaging with the Qur’an simple, effortless and accessible for everyone & everywhere.',
+    image: appScreen2,
+  },
+  {
+    id: '16',
+    slug: 'muslim-prayer-app',
+    href: '/apps/muslim-prayer-app',
+    title: 'Muslim Prayer App',
+    format: 'APP',
+    language: 'iOS & Android',
+    badge: '',
+    shortDescription:
+      'Muslim Prayer App is designed for new Muslims to be able to pray. Easy to use and very simple to follow. Available online at www.muslimprayerapp.com, on Android and iOS devices.',
+    image: appScreen3,
+  },
 ]
+
+const getItemHref = (item) => {
+  if (item.href) return item.href
+  if (APP_ROUTE_BY_ID[item.id]) return APP_ROUTE_BY_ID[item.id]
+  if (item.slug?.startsWith('/apps/')) return item.slug
+  return `/products/${encodeURIComponent(item.slug || item.id)}`
+}
 
 export default function Products() {
   const [books, setBooks] = useState(defaultBooks)
@@ -203,6 +255,7 @@ export default function Products() {
             return {
               id: item._id || `book-${idx}`,
               slug: slugValue,
+              href: fallback.href || '',
               title: item.title || fallback.title,
               format: item.format || fallback.format,
               language: item.language || fallback.language,
@@ -256,48 +309,44 @@ export default function Products() {
           </div>
 
           <div className="products-grid">
-            {books.map((book) => (
-              <article key={book.id} className="product-card">
-                <Link
-                  to={`/products/${encodeURIComponent(book.slug)}`}
-                  className="product-card-media"
-                >
-                  {book.badge && (
-                    <span className="product-card-badge">{book.badge}</span>
-                  )}
-                  <img
-                    src={book.image}
-                    alt={book.title}
-                    className="product-card-img"
-                  />
-                </Link>
+            {books.map((book) => {
+              const targetHref = getItemHref(book)
 
-                <div className="product-card-body">
-                  <div className="product-card-meta">
-                    <span>{book.format}</span>
-                    <span>&bull;</span>
-                    <span>{book.language}</span>
+              return (
+                <article key={book.id} className="product-card">
+                  <Link to={targetHref} className="product-card-media">
+                    {book.badge && (
+                      <span className="product-card-badge">{book.badge}</span>
+                    )}
+                    <img
+                      src={book.image}
+                      alt={book.title}
+                      className="product-card-img"
+                    />
+                  </Link>
+
+                  <div className="product-card-body">
+                    <div className="product-card-meta">
+                      <span>{book.format}</span>
+                      <span>&bull;</span>
+                      <span>{book.language}</span>
+                    </div>
+
+                    <h2 className="product-card-title">
+                      <Link to={targetHref}>{book.title}</Link>
+                    </h2>
+
+                    <p className="product-card-desc">{book.shortDescription}</p>
+
+                    <div className="product-card-footer">
+                      <Link to={targetHref} className="product-card-link">
+                        {book.format === 'APP' ? 'View App →' : 'View Details →'}
+                      </Link>
+                    </div>
                   </div>
-
-                  <h2 className="product-card-title">
-                    <Link to={`/products/${encodeURIComponent(book.slug)}`}>
-                      {book.title}
-                    </Link>
-                  </h2>
-
-                  <p className="product-card-desc">{book.shortDescription}</p>
-
-                  <div className="product-card-footer">
-                    <Link
-                      to={`/products/${encodeURIComponent(book.slug)}`}
-                      className="product-card-link"
-                    >
-                      View Details &rarr;
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
         </div>
       </section>

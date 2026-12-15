@@ -1,0 +1,323 @@
+.contact-page {
+  width: 100%;
+  background-color: #FAF6F0;
+  color: #39291F;
+}
+
+.contact-container {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+/* Top Editorial Banner */
+.contact-hero {
+  background-color: #FAF6F0;
+  padding-block: clamp(64px, 7vw, 104px) clamp(40px, 4.5vw, 64px);
+  border-bottom: 1px solid rgba(180, 154, 124, 0.45);
+}
+
+.contact-eyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #80634F;
+  margin-bottom: 10px;
+}
+
+.contact-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  color: #39291F;
+  margin-bottom: 14px;
+}
+
+.contact-title span {
+  color: #B49A7C;
+  font-weight: 300;
+  margin-left: 6px;
+}
+
+.contact-subtitle {
+  font-family: var(--font-body);
+  font-size: clamp(0.96rem, 1.2vw, 1.08rem);
+  line-height: 1.75;
+  color: #5C4332;
+  max-width: 62ch;
+}
+
+/* Main Split Layout */
+.contact-main-section {
+  background-color: #FFFFFF;
+  padding-block: clamp(56px, 7vw, 96px);
+  border-bottom: 1px solid #E8DCCB;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(36px, 5vw, 72px);
+  align-items: start;
+}
+
+/* Left Info Column */
+.contact-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 8px;
+}
+
+.contact-block-label {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #80634F;
+  margin-bottom: 8px;
+}
+
+.contact-block-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #39291F;
+  margin-bottom: 12px;
+}
+
+.contact-block-copy {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.78;
+  color: #4A3425;
+  max-width: 48ch;
+}
+
+.contact-channels {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(180, 154, 124, 0.45);
+}
+
+.contact-channel-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 16px;
+  border-bottom: 1px solid rgba(180, 154, 124, 0.45);
+}
+
+.contact-channel-key {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #80634F;
+}
+
+.contact-channel-value {
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: #39291F;
+  text-decoration: none;
+}
+
+a.contact-channel-value:hover {
+  color: #70513E;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.contact-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.contact-text-link {
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #39291F;
+  text-decoration: none;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(57, 41, 31, 0.45);
+  transition: color 0.22s ease, border-color 0.22s ease;
+}
+
+.contact-text-link:hover {
+  color: #70513E;
+  border-bottom-color: #70513E;
+}
+
+/* Right Form Card */
+.contact-form-card {
+  background-color: #FAF6F0;
+  border: 1px solid #DFD2C0;
+  border-radius: 6px;
+  padding: clamp(28px, 4vw, 44px);
+  box-shadow: 0 18px 38px rgba(57, 41, 31, 0.1);
+}
+
+.contact-form-header {
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid rgba(180, 154, 124, 0.45);
+}
+
+.contact-form-eyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #80634F;
+  margin-bottom: 6px;
+}
+
+.contact-form-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #39291F;
+}
+
+.contact-alert {
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background-color: #FFFFFF;
+  border-left: 3px solid #70513E;
+  border-top: 1px solid #DFD2C0;
+  border-right: 1px solid #DFD2C0;
+  border-bottom: 1px solid #DFD2C0;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #39291F;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.contact-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.contact-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.contact-label {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #4A3425;
+}
+
+.contact-input,
+.contact-select,
+.contact-textarea {
+  width: 100%;
+  background-color: #FFFFFF;
+  border: 1px solid #D5C3AC;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  color: #39291F;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.contact-input,
+.contact-select {
+  height: 48px;
+  padding: 10px 14px;
+}
+
+.contact-textarea {
+  min-height: 132px;
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.contact-input::placeholder,
+.contact-textarea::placeholder {
+  color: #9C836E;
+}
+
+.contact-input:focus,
+.contact-select:focus,
+.contact-textarea:focus {
+  border-color: #70513E;
+  box-shadow: 0 0 0 2px rgba(180, 154, 124, 0.25);
+}
+
+.contact-submit-btn {
+  margin-top: 6px;
+  width: 100%;
+  height: 52px;
+  background-color: #39291F;
+  color: #FAF6F0;
+  border: 1px solid #39291F;
+  border-radius: 4px;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.contact-submit-btn:hover {
+  background-color: #70513E;
+  border-color: #70513E;
+}
+
+@media (max-width: 900px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  .contact-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-form-card {
+    padding: 24px 18px;
+  }
+}

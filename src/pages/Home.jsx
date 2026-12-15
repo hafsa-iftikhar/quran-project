@@ -5,8 +5,8 @@ import { Link } from 'react-router-dom'
 import imageUrlBuilder from '@sanity/image-url'
 import './Home.css'
 
-import mainpageImg from '../assets/images/mainpage.webp'
-import mainpage2Img from '../assets/images/mainpage2.webp'
+import mainpageImg from '../assets/images/image3.webp'
+import mainpage2Img from '../assets/images/image2.jpeg'
 import showcasePreviewImg from '../assets/images/lastsection.webp'
 import book1Img from '../assets/images/book1.webp'
 import book2Img from '../assets/images/book2.webp'
@@ -14,13 +14,9 @@ import book3Img from '../assets/images/book3.webp'
 import book4Img from '../assets/images/book4.4.webp'
 import book5Img from '../assets/images/book5.webp'
 import book6Img from '../assets/images/book6.webp'
-import app1Img from '../assets/images/App1.webp'
-import app2Img from '../assets/images/App2.webp'
-import app3Img from '../assets/images/App3.webp'
-import pdfIconImg from '../assets/images/pdficon.webp'
-import kindleIconImg from '../assets/images/kindleicon.webp'
 import homeBgImg from '../assets/images/homebgimage.webp'
 import lastSectionImg from '../assets/images/lastsection.webp'
+import faqPhotoSrc from '../assets/images/image5.webp'
 
 const builder = imageUrlBuilder(client)
 const getSanityImg = (source, fallback) => {
@@ -32,27 +28,6 @@ const getSanityImg = (source, fallback) => {
   }
 }
 
-//////////////// SECTION 2 FALLBACKS
-const defaultHighlights = [
-  {
-    number: '01',
-    title: 'Clear Modern English',
-    description:
-      'Carefully rendered phrasing that preserves meaning while reading naturally for both first-time and returning readers.',
-  },
-  {
-    number: '02',
-    title: 'Surah Introductions',
-    description:
-      'Focused context before each chapter outlining core themes, historical background, and structural flow.',
-  },
-  {
-    number: '03',
-    title: 'Visual Appendices',
-    description:
-      'Structured reference notes and illustrations that clarify key concepts without interrupting the main text.',
-  },
-]
 
 /////////////////////// SECTION 3 FALLBACKS
 const defaultPortfolioPillars = [
@@ -120,36 +95,7 @@ const defaultShowcaseBooks = [
   },
 ]
 
-////////////////////////////// SECTION 5 FALLBACKS
-const defaultFeaturedApps = [
-  {
-    id: 'app-1',
-    name: 'The Quran Project App',
-    platform: 'iOS & Android',
-    description:
-      'Daily reading tracker, bookmarked reflections, and audio recitation in a distraction-free interface.',
-    image: app1Img,
-    link: '/apps/quran-project-app',
-  },
-  {
-    id: 'app-2',
-    name: 'The Muslim Prayer Guide',
-    platform: 'Web & Mobile',
-    description:
-      'Interactive chapter themes, revelation context, and quick visual index for structured study.',
-    image: app2Img,
-    link: '/apps/muslim-prayer-app',
-  },
-  {
-    id: 'app-3',
-    name: 'Umrah & Hajj Guide',
-    platform: 'iOS & Android',
-    description:
-      'Curated verses with modern English translation and personal study notes synced across devices.',
-    image: app3Img,
-    link: '/apps/umrah-hajj-guide',
-  },
-]
+
 
 ///////////////////////// SLIDER FALLBACKS
 const defaultRibbonItems = [
@@ -192,32 +138,6 @@ const defaultCounterStats = [
   },
 ]
 
-//////////////////////// DIGITAL FORMATS FALLBACKS
-const defaultDigitalFormats = [
-  {
-    id: 'digital-pdf',
-    tag: 'Instant Download',
-    title: 'PDF Edition',
-    description:
-      'Cleanly typeset digital edition with searchable text, clickable Surah index, and full visual appendices for desktop, tablet, and offline study.',
-    specifications: ['Searchable Text', 'Clickable Index', 'Offline Access'],
-    icon: pdfIconImg,
-    buttonLabel: 'Get PDF Edition',
-    link: '/products',
-  },
-  {
-    id: 'digital-kindle',
-    tag: 'E-Reader Ready',
-    title: 'Kindle Edition',
-    description:
-      'Reflowable layout optimized for Kindle devices and apps, supporting adjustable typography, bookmarks, highlights, and seamless chapter navigation.',
-    specifications: ['Adjustable Font', 'Notes & Highlights', 'Kindle Sync'],
-    icon: kindleIconImg,
-    buttonLabel: 'View on Kindle',
-    link: '/products',
-  },
-]
-
 export default function Home() {
   const [homepage, setHomepage] = useState(null)
 
@@ -233,7 +153,6 @@ export default function Home() {
       })
   }, [])
 
-  const highlights = homepage?.highlights?.length ? homepage.highlights : defaultHighlights
   const portfolioPillars = homepage?.portfolioPillars?.length
     ? homepage.portfolioPillars
     : defaultPortfolioPillars
@@ -246,32 +165,9 @@ export default function Home() {
         badge: book.badge || '',
       }))
     : defaultShowcaseBooks
-  const featuredApps = homepage?.featuredApps?.length
-    ? homepage.featuredApps.map((app, idx) => ({
-        id: app._key || `app-${idx}`,
-        name: app.name || defaultFeaturedApps[idx]?.name || 'App',
-        platform: app.platform || defaultFeaturedApps[idx]?.platform || 'Web & Mobile',
-        description: app.description || defaultFeaturedApps[idx]?.description || '',
-        image: getSanityImg(app.image, defaultFeaturedApps[idx]?.image || app1Img),
-        link: '/apps',
-      }))
-    : defaultFeaturedApps
+
   const ribbonItems = homepage?.ribbonItems?.length ? homepage.ribbonItems : defaultRibbonItems
   const counterStats = homepage?.counterStats?.length ? homepage.counterStats : defaultCounterStats
-  const digitalFormats = homepage?.digitalFormats?.length
-    ? homepage.digitalFormats.map((fmt, idx) => ({
-        id: fmt._key || `digital-${idx}`,
-        tag: fmt.tag || defaultDigitalFormats[idx]?.tag || 'Digital',
-        title: fmt.title || defaultDigitalFormats[idx]?.title || 'Edition',
-        description: fmt.description || defaultDigitalFormats[idx]?.description || '',
-        specifications: fmt.specifications?.length
-          ? fmt.specifications
-          : defaultDigitalFormats[idx]?.specifications || [],
-        icon: getSanityImg(fmt.icon, defaultDigitalFormats[idx]?.icon || pdfIconImg),
-        buttonLabel: fmt.buttonLabel || defaultDigitalFormats[idx]?.buttonLabel || 'Explore',
-        link: '/products',
-      }))
-    : defaultDigitalFormats
 
   const heroBookSrc = getSanityImg(homepage?.heroBookImage, mainpageImg)
   const insideBookSrc = getSanityImg(homepage?.insideBookImage, mainpage2Img)
@@ -291,6 +187,7 @@ export default function Home() {
       ]
 
   ///////////////////////////////////////////////
+  const [openFaqIndex, setOpenFaqIndex] = useState(0)
   const pageRef = useRef(null)
   const catalogueGridRef = useRef(null)
   const counterRefs = useRef([])
@@ -540,79 +437,127 @@ export default function Home() {
         className="fold-section"
       >
         <div className="fold-section-inner">
-          <div className="fold-connector" aria-hidden="true">
-            <span className="fold-connector-line" />
-            <span className="fold-connector-tag">Inside the Edition</span>
-            <span className="fold-connector-line" />
-          </div>
-
-          <div className="fold-sheet">
-            <div className="fold-split-layout">
-              <div className="fold-left-column">
-                <div
-                  className="fold-header reveal-item reveal-from-left"
-                  data-reveal
-                >
-                  <p className="fold-eyebrow">
-                    {homepage?.insideEyebrow || 'Structured for Calm Study'}
-                  </p>
-                  <h2 className="fold-title">
-                    {homepage?.insideTitle || 'Thoughtful Architecture'}
-                    <span>
-                      {homepage?.insideSubtitle || 'From Cover to Appendix'}
-                    </span>
-                  </h2>
-                </div>
-
-                <div className="fold-grid">
-                  {highlights.map((item, idx) => (
-                    <article
-                      key={item._key || item.number || idx}
-                      className="fold-card reveal-item reveal-from-up"
-                      style={{ '--reveal-delay': `${idx * 110}ms` }}
-                      data-reveal
-                    >
-                      <span className="fold-card-num">{item.number}</span>
-                      <div className="fold-card-body">
-                        <h3 className="fold-card-title">{item.title}</h3>
-                        <p className="fold-card-desc">{item.description}</p>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+          <div className="fold-split-layout">
+            <div className="fold-left-column">
+              <div className="fold-header reveal-item reveal-from-left" data-reveal>
+                <p className="fold-eyebrow">
+                  {homepage?.insideEyebrow || 'Inside the Edition'}
+                </p>
+                <h2 className="fold-title">
+                  {homepage?.insideTitle || 'Thoughtful Architecture'}
+                  <span>
+                    {homepage?.insideSubtitle || 'From Cover to Appendix'}
+                  </span>
+                </h2>
               </div>
 
-              <aside
-                className="fold-right-box reveal-item reveal-from-right"
-                style={{ '--reveal-delay': '140ms' }}
-                data-reveal
-                aria-label="Slipcase Edition Showcase"
-              >
-                <div className="dock-box-inner">
-                  <span className="dock-box-badge">
-                    {homepage?.insideBadge || "Collector's Slipcase"}
-                  </span>
-
-                  <div className="dock-book-target">
-                    <div className="book-pedestal book-pedestal--docked">
-                      <div className="book-image-frame">
-                        <img
-                          src={insideBookSrc}
-                          alt="Slipcase Collector's Edition"
-                          className="book-hero-img"
-                        />
-                      </div>
-                      <div className="book-img-shadow" />
-                    </div>
-                  </div>
-
-                  <p className="dock-box-caption">
-                    {homepage?.insideCaption ||
-                      'Hardcover translation with Surah introductions & visual appendices'}
-                  </p>
-                </div>
-              </aside>
+              <div className="fold-prose reveal-item reveal-from-up" data-reveal>
+                <p>
+                  {homepage?.insideDescription ||
+                    'Presented in a collector’s slipcase edition, this translation pairs clear modern English phrasing with focused Surah introductions and visual appendices. Each chapter opens with thematic and historical context, followed by structured reference notes and illustrations that support calm, uninterrupted reading.'}
+                </p>
+              </div>
             </div>
+
+            <aside
+              className="fold-right-box reveal-item reveal-from-right"
+              style={{ '--reveal-delay': '140ms' }}
+              data-reveal
+              aria-label="Slipcase Edition Showcase"
+            >
+              <div className="dock-box-inner">
+                <div className="dock-book-target">
+                  <div className="book-pedestal book-pedestal--docked">
+                    <div className="book-image-frame">
+                      <img
+                        src={insideBookSrc}
+                        alt="Slipcase Collector's Edition"
+                        className="book-hero-img"
+                      />
+                    </div>
+                    <div className="book-img-shadow" />
+                  </div>
+                </div>
+
+                <p className="dock-box-caption">
+                  {homepage?.insideCaption ||
+                    'Hardcover translation with Surah introductions & visual appendices'}
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/**************** SECTION 4: BOOK CATALOGUE SHOWCASE ******************/}
+      <section
+        id="featured-books"
+        aria-label="Featured Books"
+        className="catalogue-section"
+      >
+        <div className="catalogue-inner">
+          <div
+            className="catalogue-header-row reveal-item reveal-from-left"
+            data-reveal
+          >
+            <div className="catalogue-heading-block">
+              <p className="catalogue-eyebrow">
+                {homepage?.booksEyebrow || 'Publications & Editions'}
+              </p>
+              <h2 className="catalogue-heading">
+                {homepage?.booksTitle || 'Featured Books'}{' '}
+                <span aria-hidden="true">&rsaquo;</span>
+              </h2>
+            </div>
+
+            <Link to="/products" className="catalogue-all-link">
+              {homepage?.booksLinkLabel || 'View All Editions'} &rarr;
+            </Link>
+          </div>
+
+          <div ref={catalogueGridRef} className="catalogue-grid">
+            {showcaseBooks.map((book, idx) => (
+              <Link
+                key={book.id}
+                to={book.link}
+                className="catalogue-card reveal-item reveal-card-up"
+                style={{ '--reveal-delay': `${idx * 75}ms` }}
+                data-reveal
+              >
+                <div className="catalogue-box">
+                  {book.badge && (
+                    <span className="catalogue-badge">{book.badge}</span>
+                  )}
+
+                  <img
+                    src={book.image}
+                    alt={book.title}
+                    className="catalogue-book-img"
+                  />
+                </div>
+
+                <p className="catalogue-book-title">{book.title}</p>
+              </Link>
+            ))}
+          </div>
+
+          <div className="catalogue-mobile-arrows" aria-label="Scroll books horizontally">
+            <button
+              type="button"
+              className="catalogue-arrow-btn"
+              onClick={() => scrollCatalogueBy(-1)}
+              aria-label="Scroll books left"
+            >
+              &larr;
+            </button>
+            <button
+              type="button"
+              className="catalogue-arrow-btn"
+              onClick={() => scrollCatalogueBy(1)}
+              aria-label="Scroll books right"
+            >
+              &rarr;
+            </button>
           </div>
         </div>
       </section>
@@ -699,211 +644,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/**************** SECTION 4: BOOK CATALOGUE SHOWCASE ******************/}
-      <section
-        id="featured-books"
-        aria-label="Featured Books"
-        className="catalogue-section"
-      >
-        <div className="catalogue-inner">
-          <div
-            className="catalogue-header-row reveal-item reveal-from-left"
-            data-reveal
-          >
-            <div className="catalogue-heading-block">
-              <p className="catalogue-eyebrow">
-                {homepage?.booksEyebrow || 'Publications & Editions'}
-              </p>
-              <h2 className="catalogue-heading">
-                {homepage?.booksTitle || 'Featured Books'}{' '}
-                <span aria-hidden="true">&rsaquo;</span>
-              </h2>
-            </div>
-
-            <Link to="/products" className="catalogue-all-link">
-              {homepage?.booksLinkLabel || 'View All Editions'} &rarr;
-            </Link>
-          </div>
-
-          <div ref={catalogueGridRef} className="catalogue-grid">
-            {showcaseBooks.map((book, idx) => (
-              <Link
-                key={book.id}
-                to={book.link}
-                className="catalogue-card reveal-item reveal-card-up"
-                style={{ '--reveal-delay': `${idx * 75}ms` }}
-                data-reveal
-              >
-                <div className="catalogue-box">
-                  {book.badge && (
-                    <span className="catalogue-badge">{book.badge}</span>
-                  )}
-
-                  <img
-                    src={book.image}
-                    alt={book.title}
-                    className="catalogue-book-img"
-                  />
-                </div>
-
-                <p className="catalogue-book-title">{book.title}</p>
-              </Link>
-            ))}
-          </div>
-
-          <div className="catalogue-mobile-arrows" aria-label="Scroll books horizontally">
-            <button
-              type="button"
-              className="catalogue-arrow-btn"
-              onClick={() => scrollCatalogueBy(-1)}
-              aria-label="Scroll books left"
-            >
-              &larr;
-            </button>
-            <button
-              type="button"
-              className="catalogue-arrow-btn"
-              onClick={() => scrollCatalogueBy(1)}
-              aria-label="Scroll books right"
-            >
-              &rarr;
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/******************* SECTION 5: FEATURED APPS PREVIEW ******************/}
-      <section
-        id="featured-apps"
-        aria-label="Featured Apps"
-        className="apps-preview-section"
-      >
-        <div className="apps-preview-inner">
-          <div
-            className="apps-header-row reveal-item reveal-from-left"
-            data-reveal
-          >
-            <div className="apps-heading-block">
-              <p className="apps-eyebrow">
-                {homepage?.appsEyebrow || 'Digital Companions'}
-              </p>
-              <h2 className="apps-heading">
-                {homepage?.appsTitle || 'Mobile & Web Apps'}{' '}
-                <span aria-hidden="true">&rsaquo;</span>
-              </h2>
-            </div>
-
-            <Link to="/apps" className="apps-all-link">
-              Explore All Apps &rarr;
-            </Link>
-          </div>
-
-          <div className="apps-preview-grid">
-            {featuredApps.map((app, idx) => (
-              <Link
-                key={app.id}
-                to={app.link}
-                className="app-preview-card reveal-item reveal-card-up"
-                style={{ '--reveal-delay': `${idx * 100}ms` }}
-                data-reveal
-              >
-                <div className="app-preview-visual">
-                  <img
-                    src={app.image}
-                    alt={app.name}
-                    className="app-preview-img"
-                  />
-                </div>
-
-                <div className="app-preview-body">
-                  <span className="app-preview-platform">{app.platform}</span>
-                  <h3 className="app-preview-title">{app.name}</h3>
-                  <p className="app-preview-desc">{app.description}</p>
-                  <span className="app-preview-cta">View App &rarr;</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/***************** SECTION 6: DIGITAL EDITIONS (PDF & KINDLE) *********************/}
-      <section
-        id="digital-editions"
-        aria-label="Digital Editions — PDF and Kindle"
-        className="digital-formats-section"
-      >
-        <div className="digital-formats-inner">
-          <div
-            className="digital-formats-header reveal-item reveal-from-left"
-            data-reveal
-          >
-            <div className="digital-heading-block">
-              <p className="digital-eyebrow">
-                {homepage?.digitalEyebrow || 'Read Anywhere'}
-              </p>
-              <h2 className="digital-heading">
-                {homepage?.digitalTitle || 'PDF & Kindle Editions'}{' '}
-                <span aria-hidden="true">&rsaquo;</span>
-              </h2>
-            </div>
-
-            <Link to="/products" className="digital-all-link">
-              Browse All Formats &rarr;
-            </Link>
-          </div>
-
-          <div className="digital-formats-grid">
-            {digitalFormats.map((fmt, idx) => (
-              <article
-                key={fmt.id}
-                className="digital-format-card reveal-item reveal-card-up"
-                style={{ '--reveal-delay': `${idx * 120}ms` }}
-                data-reveal
-              >
-                <div className="digital-format-card-head">
-                  <div className="digital-icon-wrap">
-                    <img
-                      src={fmt.icon}
-                      alt={`${fmt.title} icon`}
-                      className="digital-format-icon-img"
-                    />
-                  </div>
-
-                  <div className="digital-format-meta">
-                    <span className="digital-format-tag">{fmt.tag}</span>
-                    <h3 className="digital-format-title">{fmt.title}</h3>
-                  </div>
-                </div>
-
-                <p className="digital-format-desc">{fmt.description}</p>
-
-                <div className="digital-format-specs">
-                  {fmt.specifications.map((spec, sIdx) => (
-                    <span key={`${fmt.id}-spec-${sIdx}`}>
-                      {spec}
-                      {sIdx < fmt.specifications.length - 1 && (
-                        <span className="digital-spec-dot" aria-hidden="true">
-                          {' '}
-                          &bull;{' '}
-                        </span>
-                      )}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="digital-format-footer">
-                  <Link to={fmt.link} className="digital-format-btn">
-                    {fmt.buttonLabel} <span aria-hidden="true">&rarr;</span>
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      
       {/********************* COUNTER *************************************/}
       <section
         id="edition-counters"
@@ -934,7 +675,85 @@ export default function Home() {
         </div>
       </section>
 
+      {/************ EDITORIAL FAQ SECTION **************/}
+      <section
+        id="publication-faqs"
+        aria-label="Frequently Asked Questions"
+        className="split-faq-section"
+      >
+        <div className="split-faq-inner">
+          <div className="split-faq-media">
+            <img
+              src={faqPhotoSrc || insideBookSrc}
+              alt="Reader studying published editions in a warm library setting"
+              className="split-faq-img"
+            />
+          </div>
+
+          <div className="split-faq-content">
+            <p className="split-faq-eyebrow">FAQs</p>
+            <h2 className="split-faq-heading">
+              Frequently Asked Questions:
+            </h2>
+
+            <div className="split-faq-stack">
+              {[
+                {
+                  q: 'What print, digital, and app formats are available?',
+                  a: 'Our editions are published across hardcover and paperback print volumes, companion mobile apps, and digital formats where available.',
+                },
+                {
+                  q: 'Can I place bulk, gift set, or institutional orders?',
+                  a: 'Yes. Reach out through our inquiry form or contact page with your preferred editions and estimated quantities for study circles, schools, mosques, or gift sets.',
+                },
+                {
+                  q: 'How do I stay updated on new printings and releases?',
+                  a: 'Use the edition updates form above or check our catalogue and releases pages for newly typeset editions, reprints, and app updates.',
+                },
+                {
+                  q: 'Do you offer companion study guides and reference notes?',
+                  a: 'Selected editions include contextual guides, chapter notes, and companion digital tools designed to make reading and study straightforward.',
+                },
+                {
+                  q: 'How can I contact the team for inquiries or support?',
+                  a: 'Submit your details through the inquiry form or visit the contact page to connect directly with our team.',
+                },
+              ].map((item, idx) => {
+                const isOpen = openFaqIndex === idx
+                return (
+                  <div
+                    key={item.q}
+                    className={`split-faq-row ${isOpen ? 'is-open' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="split-faq-bar"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    >
+                      <span className="split-faq-q">{item.q}</span>
+                      <span className="split-faq-chevron" aria-hidden="true">
+                        {isOpen ? '⌃' : '⌄'}
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <div className="split-faq-answer-box">
+                    <div className="split-faq-answer-inner">
+                      <p className="split-faq-answer">{item.a}</p>
+                    </div>
+                  </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/************ SECTION 7: FULL-WIDTH CLOSING BANNER **************/}
+      {/************ SECTION 7: FULL-WIDTH CLOSING BANNER WITH NOTEBOOK FORM **************/}
       <section
         id="edition-updates"
         aria-label="Edition Updates and Inquiries"
@@ -981,11 +800,50 @@ export default function Home() {
             style={{ '--reveal-delay': '140ms' }}
             data-reveal
           >
-            <img
-              src={closingSideSrc}
-              alt="Featured edition and digital companion showcase"
-              className="closing-full-side-img"
-            />
+            <div className="closing-notebook-card">
+              <div className="closing-notebook-header">
+                <p className="closing-notebook-brand">
+                  {homepage?.closingFormBrand || "The Qur'ān Project"}
+                </p>
+                <h3 className="closing-notebook-title">
+                  {homepage?.closingFormTitle || 'Within Easy Reach'}
+                </h3>
+              </div>
+
+              <form
+                className="closing-notebook-form"
+                onSubmit={(e) => e.preventDefault()}
+              >
+                <input
+                  type="text"
+                  name="fullName"
+                  placeholder="Full Name"
+                  aria-label="Full Name"
+                  className="closing-notebook-input"
+                  required
+                />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Email Address"
+                  aria-label="Email Address"
+                  className="closing-notebook-input"
+                  required
+                />
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="Phone Number"
+                  aria-label="Phone Number"
+                  className="closing-notebook-input"
+                />
+                <button type="submit" className="closing-notebook-submit">
+                  Submit Your Request
+                </button>
+              </form>
+
+              <div className="closing-notebook-spiral" aria-hidden="true" />
+            </div>
           </div>
         </div>
       </section>

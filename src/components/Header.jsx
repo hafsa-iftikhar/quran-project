@@ -6,6 +6,12 @@ const NAV_LINKS = [
   { label: 'About', href: '/about' },
   { label: 'Products', href: '/products' },
   { label: 'Apps', href: '/apps' },
+  { label: 'Wholesale', href: '/wholesale' },
+  {
+    label: 'GitHub',
+    href: 'https://github.com',
+    external: true,
+  },
   { label: 'Contact', href: '/contact' },
 ]
 
@@ -30,8 +36,10 @@ export default function Header() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  const handleNavClick = (label) => {
-    setActiveLink(label)
+  const handleNavClick = (label, isExternal = false) => {
+    if (!isExternal) {
+      setActiveLink(label)
+    }
     setMenuOpen(false)
   }
 
@@ -68,8 +76,10 @@ export default function Header() {
               <a
                 key={item.label}
                 href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noreferrer' : undefined}
                 className={`header-link ${activeLink === item.label ? 'active' : ''}`}
-                onClick={() => handleNavClick(item.label)}
+                onClick={() => handleNavClick(item.label, item.external)}
               >
                 {item.label}
               </a>
@@ -135,8 +145,10 @@ export default function Header() {
             <a
               key={item.label}
               href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noreferrer' : undefined}
               className={`drawer-link ${activeLink === item.label ? 'active' : ''}`}
-              onClick={() => handleNavClick(item.label)}
+              onClick={() => handleNavClick(item.label, item.external)}
             >
               <span>{item.label}</span>
               <span aria-hidden="true">→</span>

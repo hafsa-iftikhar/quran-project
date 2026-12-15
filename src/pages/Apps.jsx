@@ -83,7 +83,6 @@ export default function Apps() {
           <p className="apps-eyebrow">Digital Applications</p>
           <h1 id="apps-hero-title" className="apps-title">
             Our Mobile &amp; Web Apps
-            <span>Read, Learn &amp; Practice Anywhere</span>
           </h1>
           <p className="apps-subtitle">
             Explore our applications crafted for effortless reading, daily guidance, and deeper
