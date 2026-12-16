@@ -144,7 +144,7 @@ export default function Header() {
               onClick={() => handleNavClick(item.label, item.external)}
             >
               <span>{item.label}</span>
-              <span aria-hidden="true">→</span>
+              <span aria-hidden="true">›</span>
             </a>
           ))}
         </nav>
@@ -154,7 +154,7 @@ export default function Header() {
             Authentic Qur&apos;ans, books, guides, and educational resources.
           </p>
           <a
-            href="/products#pdfs"
+            href="/pdfs"
             className="header-btn drawer-btn"
             onClick={() => handleNavClick('Products')}
           >
