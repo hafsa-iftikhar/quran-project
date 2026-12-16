@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import imageUrlBuilder from '@sanity/image-url'
 import './Home.css'
 
-import mainpageImg from '../assets/images/image3.webp'
+import mainpageImg from '../assets/images/new.webp'
 import mainpage2Img from '../assets/images/image2.jpeg'
 import showcasePreviewImg from '../assets/images/lastsection.webp'
 import book1Img from '../assets/images/book1.webp'
