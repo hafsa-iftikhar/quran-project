@@ -21,12 +21,14 @@
 }
 
 /* Brand Logo */
-.header-brand {
+.header-brand,
+.drawer-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   text-decoration: none;
   color: #39291F;
+  flex-shrink: 0;
 }
 
 .header-emblem {
@@ -37,19 +39,52 @@
   flex-shrink: 0;
 }
 
+.header-brand-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
 .header-brand-text {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: clamp(0.95rem, 1.16vw, 1.15rem);
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
   color: #39291F;
+  white-space: nowrap;
 }
 
 .header-brand-text span {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 600;
+  font-family: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
   color: #80634F;
+}
+
+@media (max-width: 568px) {
+  .header-brand,
+  .drawer-brand {
+    gap: 8px;
+  }
+
+  .header-brand-text {
+    font-size: 1.0rem;
+    letter-spacing: 0.025em;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-brand-logo {
+    width: 22px;
+    height: 22px;
+  }
+
+  .header-brand-text {
+    font-size: 0.8rem;
+  }
 }
 
 /* Desktop Navigation Links */

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import logoImg from '../assets/images/logo.png' // update with your actual file path/name
 import './Footer.css'
 
 const EXPLORE_LINKS = [
@@ -12,6 +13,51 @@ const APP_LINKS = [
   { label: 'The Quran Project App', to: '/apps/quran-project-app' },
   { label: 'Muslim Prayer App', to: '/apps/muslim-prayer-app' },
   { label: 'Umrah & Hajj Guide', to: '/apps/umrah-hajj-guide' },
+]
+
+const SOCIAL_LINKS = [
+  {
+    name: 'Instagram',
+    href: 'https://www.instagram.com/thequranproject/',
+    variant: 'instagram',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+  {
+    name: 'YouTube',
+    href: 'https://www.youtube.com/@QuranProjectChannel',
+    variant: 'youtube',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9A28.2 28.2 0 0 0 2 12a28.2 28.2 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28.2 28.2 0 0 0 22 12a28.2 28.2 0 0 0-.4-4.8zM10.3 15.2V8.8l5.4 3.2-5.4 3.2z" />
+      </svg>
+    ),
+  },
+  {
+    name: 'Facebook',
+    href: 'https://www.facebook.com/TheQuranProject/',
+    variant: 'facebook',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M13.6 21v-8.2h2.8l.4-3.2h-3.2V7.6c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.8v3.2h2.8V21h3z" />
+      </svg>
+    ),
+  },
+  {
+    name: 'X',
+    href: 'https://x.com',
+    variant: 'x',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19" strokeLinecap="round" />
+      </svg>
+    ),
+  },
 ]
 
 function MailIcon() {
@@ -48,37 +94,10 @@ function LocationIcon() {
   )
 }
 
-function InstagramIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
-function YouTubeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
-      <path d="m10 9.5 5 2.5-5 2.5v-5Z" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
-function XSocialIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <path d="M4 4l16 16M20 4 4 20" strokeLinecap="round" />
-    </svg>
-  )
-}
-
 function LinkArrow() {
   return (
     <span className="footer-link-arrow" aria-hidden="true">
-      &rarr;
+      &rsaquo;
     </span>
   )
 }
@@ -90,9 +109,12 @@ export default function Footer() {
     <footer className="site-footer" aria-label="Site Footer">
       <div className="site-footer-inner">
         <div className="site-footer-top">
-          {/* Brand + Socials */}
+          {/* Brand + Circular Social Icons */}
           <div className="footer-brand-col">
-            <p className="footer-eyebrow">The Quran Project</p>
+            <div className="footer-brand-mark">
+              <img src={logoImg} alt="" className="footer-brand-logo-img" />
+              <span className="footer-brand-wordmark">THE QUR&rsquo;&#256;N PROJECT</span>
+            </div>
             <h2 className="footer-brand-title">Clear Guidance &amp; Study</h2>
             <p className="footer-brand-desc">
               Thoughtfully translated editions, study guides, and companion
@@ -100,39 +122,19 @@ export default function Footer() {
             </p>
 
             <div className="footer-socials" aria-label="Social Media Links">
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noreferrer"
-                className="footer-social-link"
-              >
-                <span className="footer-social-icon" aria-hidden="true">
-                  <InstagramIcon />
-                </span>
-                <span>Instagram</span>
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noreferrer"
-                className="footer-social-link"
-              >
-                <span className="footer-social-icon" aria-hidden="true">
-                  <YouTubeIcon />
-                </span>
-                <span>YouTube</span>
-              </a>
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noreferrer"
-                className="footer-social-link"
-              >
-                <span className="footer-social-icon" aria-hidden="true">
-                  <XSocialIcon />
-                </span>
-                <span>X / Twitter</span>
-              </a>
+              {SOCIAL_LINKS.map((item) => (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={item.name}
+                  title={item.name}
+                  className={`footer-social-circle footer-social-${item.variant}`}
+                >
+                  {item.icon}
+                </a>
+              ))}
             </div>
           </div>
 
@@ -166,12 +168,12 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact Column (Email, Phone, Location) */}
+          {/* Contact Column */}
           <div className="footer-contact-col">
             <h3 className="footer-col-heading">Contact</h3>
             <ul className="footer-contact-list" aria-label="Contact Information">
               <li>
-                <a href="mailto:info@thequranproject.org" className="footer-contact-item">
+                <a href="mailto:info@quranproject.org" className="footer-contact-item">
                   <span className="footer-inline-icon" aria-hidden="true">
                     <MailIcon />
                   </span>
@@ -179,7 +181,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="tel:+923000000000" className="footer-contact-item">
+                <a href="tel:+448002289421" className="footer-contact-item">
                   <span className="footer-inline-icon" aria-hidden="true">
                     <PhoneIcon />
                   </span>
@@ -191,7 +193,7 @@ export default function Footer() {
                   <span className="footer-inline-icon" aria-hidden="true">
                     <LocationIcon />
                   </span>
-                  <span>The Qur’ān Project, PO BOX 13976, Birmingham, B11 9DQ, United Kingdom</span>
+                  <span>The Qur&rsquo;&#257;n Project, PO BOX 13976, Birmingham, B11 9DQ, United Kingdom</span>
                 </div>
               </li>
             </ul>
@@ -206,8 +208,14 @@ export default function Footer() {
             &copy; {currentYear} The Quran Project. All rights reserved.
           </p>
           <div className="footer-legal">
-            <Link to="/privacy-policy">Privacy Policy</Link>
-            <Link to="/terms-of-service">Terms of Service</Link>
+            <Link to="/privacy-policy">
+              <LinkArrow />
+              <span>Privacy Policy</span>
+            </Link>
+            <Link to="/terms-of-service">
+              <LinkArrow />
+              <span>Terms of Service</span>
+            </Link>
           </div>
         </div>
       </div>

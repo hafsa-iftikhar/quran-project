@@ -51,6 +51,17 @@ const APP_ROUTE_BY_ID = {
 export const defaultBooks = [
   {
     id: '1',
+    slug: 'quran',
+    title: 'The Quran Project',
+    format: 'BOOK',
+    language: 'English',
+    badge: '',
+    shortDescription:
+      'The Quran Projects flagship publication. An easy to understand English translation of the Quran accompanied with Surah (chapter) Introductions and Appendices..',
+    image: book4Img,
+  },
+  {
+    id: '2',
     slug: 'god',
     title: 'God: There Is No Doubt',
     format: 'BOOK',
@@ -61,7 +72,7 @@ export const defaultBooks = [
     image: book1Img,
   },
   {
-    id: '2',
+    id: '3',
     slug: 'hadith',
     title: '40 Hadith on the Quran',
     format: 'BOOK',
@@ -72,7 +83,7 @@ export const defaultBooks = [
     image: book2Img,
   },
   {
-    id: '3',
+    id: '4',
     slug: 'companion',
     title: 'The Quran Companion: Quran Wiki',
     format: 'BOOK',
@@ -81,17 +92,6 @@ export const defaultBooks = [
     shortDescription:
       'The book is based on Quran Wiki, which started as an online project with the aim of consolidating the best available data relating to every Surah and Ayat of the Quran.',
     image: book3Img,
-  },
-  {
-    id: '4',
-    slug: 'quran',
-    title: 'The Quran Project',
-    format: 'BOOK',
-    language: 'English',
-    badge: '',
-    shortDescription:
-      'The Quran Projects flagship publication. An easy to understand English translation of the Quran accompanied with Surah (chapter) Introductions and Appendices..',
-    image: book4Img,
   },
   {
     id: '5',

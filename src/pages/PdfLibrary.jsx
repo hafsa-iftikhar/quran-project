@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import pdfIconImg from '../assets/images/pdficon.webp'
 
@@ -29,9 +29,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Reasoned arguments and scientific, philosophical, and natural signs exploring the existence of God.',
     image: godImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/god-there-is-no-doubt.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/god-there-is-no-doubt.pdf' }],
   },
   {
     slug: 'hadith',
@@ -42,9 +40,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Trente principes clés et plus de 80 narrations pour accompagner l’étude et la pratique du Coran.',
     image: hadithImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/40-hadith-on-the-quran.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/40-hadith-on-the-quran.pdf' }],
   },
   {
     slug: 'companion',
@@ -55,9 +51,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Comprehensive study handbook with overviews for all 114 Surahs, themes, charts, and commentaries.',
     image: companionImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/quran-companion-wiki.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/quran-companion-wiki.pdf' }],
   },
   {
     slug: 'quran',
@@ -68,9 +62,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Clear, accessible English translation of the Quran with Surah introductions and helpful appendices.',
     image: quranImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/the-quran-project-english.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/the-quran-project-english.pdf' }],
   },
   {
     slug: 'coranul',
@@ -81,9 +73,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Traducerea Coranului în limba română, însoțită de introduceri la sură și capitole de studiu.',
     image: coranulImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/coranul-romanian.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/coranul-romanian.pdf' }],
   },
   {
     slug: 'elcoran',
@@ -94,9 +84,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Traducción clara del Corán al español con introducciones a cada sura y apéndices temáticos.',
     image: elcoranImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/el-coran-spanish.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/el-coran-spanish.pdf' }],
   },
   {
     slug: 'prayer',
@@ -107,9 +95,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Step-by-step guide to Wudu, prayer times, and Salah movements with Arabic and English text.',
     image: prayerImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/muslim-prayer-guide.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/muslim-prayer-guide.pdf' }],
   },
   {
     slug: 'amour',
@@ -120,9 +106,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Réflexions spirituelles sur la prière et les moyens de renforcer sa proximité avec Allah.',
     image: amourImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/amour-d-allah-french.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/amour-d-allah-french.pdf' }],
   },
   {
     slug: 'kopah',
@@ -133,9 +117,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Понятный перевод Корана на русский язык с введениями к сурам и познавательными приложениями.',
     image: kopahImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/koran-russian.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/koran-russian.pdf' }],
   },
   {
     slug: 'hajj',
@@ -146,9 +128,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Clear, step-by-step companion walking through the rituals and sequence of Umrah and Hajj.',
     image: hajjImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/umrah-and-hajj-guide.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/umrah-and-hajj-guide.pdf' }],
   },
   {
     slug: 'koranen',
@@ -159,9 +139,7 @@ const PDF_BOOKS_DATA = [
     description:
       'Letforståelig oversættelse af Koranen til dansk med introduktioner til suraerne og bilag.',
     image: koranenImg,
-    pdfs: [
-      { label: 'Download PDF', url: '/pdfs/koranen-danish.pdf' },
-    ],
+    pdfs: [{ label: 'Download PDF', url: '/pdfs/koranen-danish.pdf' }],
   },
   {
     slug: 'salah',
@@ -196,9 +174,79 @@ const PDF_BOOKS_DATA = [
   },
 ]
 
+function PdfDropdown({ bookTitle, pdfs, isOpen, onToggle, onClose }) {
+  const containerRef = useRef(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleOutsideClick = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        onClose()
+      }
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
+
+    document.addEventListener('mousedown', handleOutsideClick)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isOpen, onClose])
+
+  return (
+    <div className="pdf-lib-dropdown" ref={containerRef}>
+      <button
+        type="button"
+        className={`pdf-lib-btn pdf-lib-dropdown-trigger ${isOpen ? 'is-open' : ''}`}
+        aria-expanded={isOpen}
+        aria-haspopup="menu"
+        onClick={onToggle}
+      >
+        <img src={pdfIconImg} alt="" className="pdf-lib-btn-icon" />
+        <span>Select PDF ({pdfs.length})</span>
+        <span className="pdf-lib-caret" aria-hidden="true">
+          &#9662;
+        </span>
+      </button>
+
+      {isOpen && (
+        <div
+          className="pdf-lib-dropdown-menu"
+          role="menu"
+          aria-label={`${bookTitle} PDF versions`}
+        >
+          {pdfs.map((pdfItem, idx) => (
+            <a
+              key={idx}
+              href={pdfItem.url}
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              role="menuitem"
+              className="pdf-lib-dropdown-item"
+              onClick={onClose}
+            >
+              <img src={pdfIconImg} alt="" className="pdf-lib-btn-icon" />
+              <span>{pdfItem.label}</span>
+              <span className="pdf-lib-item-arrow" aria-hidden="true">
+                &rsaquo;
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function PdfLibrary() {
-  const [search, setSearch] = useState('')
   const [selectedLang, setSelectedLang] = useState('All')
+  const [openDropdownSlug, setOpenDropdownSlug] = useState(null)
 
   const totalPdfFiles = useMemo(
     () => PDF_BOOKS_DATA.reduce((sum, item) => sum + item.pdfs.length, 0),
@@ -211,36 +259,28 @@ export default function PdfLibrary() {
   }, [])
 
   const filteredBooks = useMemo(() => {
-    return PDF_BOOKS_DATA.filter((book) => {
-      const matchesLang = selectedLang === 'All' || book.language === selectedLang
-      const q = search.trim().toLowerCase()
-      const matchesSearch =
-        !q ||
-        book.title.toLowerCase().includes(q) ||
-        book.language.toLowerCase().includes(q) ||
-        book.description.toLowerCase().includes(q) ||
-        book.pdfs.some((p) => p.label.toLowerCase().includes(q))
-      return matchesLang && matchesSearch
-    })
-  }, [search, selectedLang])
+    if (selectedLang === 'All') return PDF_BOOKS_DATA
+    return PDF_BOOKS_DATA.filter((book) => book.language === selectedLang)
+  }, [selectedLang])
 
   return (
     <main className="pdf-lib-wrapper">
       <div className="pdf-lib-container">
-        {/* Editorial Header with Quick Library Stats */}
+        {/* Clean Editorial Header on Pure White */}
         <header className="pdf-lib-header">
           <div className="pdf-lib-header-main">
             <span className="pdf-lib-eyebrow">Digital Library</span>
             <h1 className="pdf-lib-title">Free PDF Publications</h1>
             <p className="pdf-lib-subtitle">
-              Browse and download complete digital editions and translations directly to your device.
+              Browse and download complete digital editions, translations, and
+              study guides directly to your device at no cost.
             </p>
           </div>
 
           <div className="pdf-lib-stats" aria-label="Library overview">
             <div className="pdf-lib-stat">
               <strong>{PDF_BOOKS_DATA.length}</strong>
-              <span>Books</span>
+              <span>Titles</span>
             </div>
             <div className="pdf-lib-stat-divider" aria-hidden="true" />
             <div className="pdf-lib-stat">
@@ -255,23 +295,9 @@ export default function PdfLibrary() {
           </div>
         </header>
 
-        {/* Search & Language Filter Toolbar */}
+        {/* Language Filter Toolbar */}
         <div className="pdf-lib-toolbar">
-          <div className="pdf-lib-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" />
-            </svg>
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by book title, topic, or language..."
-              aria-label="Search PDF publications"
-            />
-          </div>
-
-          <div className="pdf-lib-filters" role="tablist" aria-label="Filter by language">
+          <div className="pdf-lib-filters" role="group" aria-label="Filter by language">
             {languages.map((lang) => (
               <button
                 key={lang}
@@ -285,78 +311,90 @@ export default function PdfLibrary() {
           </div>
         </div>
 
-        {/* Count Bar */}
-        <div className="pdf-lib-count">
-          Showing {filteredBooks.length}{' '}
-          {filteredBooks.length === 1 ? 'publication' : 'publications'}
+        {/* Count & Reset Bar */}
+        <div className="pdf-lib-count-bar">
+          <span className="pdf-lib-count">
+            Showing <strong>{filteredBooks.length}</strong>{' '}
+            {filteredBooks.length === 1 ? 'publication' : 'publications'}
+            {selectedLang !== 'All' ? ` in ${selectedLang}` : ''}
+          </span>
+
+          
         </div>
 
-        {/* Rows List */}
-        {filteredBooks.length === 0 ? (
-          <div className="pdf-lib-empty">
-            <p>No PDF publications matched your search.</p>
-            <button
-              type="button"
-              className="pdf-lib-reset"
-              onClick={() => {
-                setSearch('')
-                setSelectedLang('All')
-              }}
-            >
-              Reset Filters
-            </button>
-          </div>
-        ) : (
-          <div className="pdf-lib-list">
-            {filteredBooks.map((book, index) => (
-              <article key={book.slug} className="pdf-lib-row">
-                {/* Row Number + Vertical Book Cover */}
-                <div className="pdf-lib-media">
-                  <span className="pdf-lib-index">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <Link to={`/products/${book.slug}`} className="pdf-lib-thumb-link">
-                    {book.image && (
-                      <img
-                        src={book.image}
-                        alt={book.title}
-                        className="pdf-lib-thumb"
-                        loading="lazy"
-                      />
-                    )}
-                  </Link>
-                </div>
-
-                {/* Middle: Book Name, Short Description & Meta */}
-                <div className="pdf-lib-info">
-                  <div className="pdf-lib-meta">
-                    <span>{book.format}</span>
-                    <span>&bull;</span>
-                    <span>{book.language}</span>
-                    {book.pages && (
-                      <>
-                        <span>&bull;</span>
-                        <span>{book.pages}</span>
-                      </>
-                    )}
-                    <span>&bull;</span>
-                    <span>
-                      {book.pdfs.length} {book.pdfs.length === 1 ? 'PDF' : 'PDFs'}
-                    </span>
-                  </div>
-
-                  <h2 className="pdf-lib-book-title">
-                    <Link to={`/products/${book.slug}`}>{book.title}</Link>
-                  </h2>
-
-                  {book.description && (
-                    <p className="pdf-lib-desc">{book.description}</p>
+        {/* Publications List */}
+        <div className="pdf-lib-list">
+          {filteredBooks.map((book, index) => (
+            <article key={book.slug} className="pdf-lib-row">
+              {/* Index + Book Cover */}
+              <div className="pdf-lib-media">
+                <span className="pdf-lib-index">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <Link
+                  to={`/products/${book.slug}`}
+                  className="pdf-lib-thumb-link"
+                  aria-label={`View details for ${book.title}`}
+                >
+                  {book.image && (
+                    <img
+                      src={book.image}
+                      alt={book.title}
+                      className="pdf-lib-thumb"
+                      loading="lazy"
+                    />
                   )}
+                </Link>
+              </div>
+
+              {/* Book Info */}
+              <div className="pdf-lib-info">
+                <div className="pdf-lib-meta">
+                  <span className="pdf-lib-badge">{book.language}</span>
+                  <span className="pdf-lib-meta-sep">&bull;</span>
+                  <span>{book.format}</span>
+                  {book.pages && (
+                    <>
+                      <span className="pdf-lib-meta-sep">&bull;</span>
+                      <span>{book.pages}</span>
+                    </>
+                  )}
+                  <span className="pdf-lib-meta-sep">&bull;</span>
+                  <span>
+                    {book.pdfs.length} {book.pdfs.length === 1 ? 'PDF' : 'PDFs'}
+                  </span>
                 </div>
 
-                {/* Right: PDF Download Buttons */}
-                <div className="pdf-lib-actions">
-                  {book.pdfs.map((pdfItem, idx) => (
+                <h2 className="pdf-lib-book-title">
+                  <Link to={`/products/${book.slug}`}>
+                    <span>{book.title}</span>
+                    <span className="pdf-lib-title-arrow" aria-hidden="true">
+                      &rsaquo;
+                    </span>
+                  </Link>
+                </h2>
+
+                {book.description && (
+                  <p className="pdf-lib-desc">{book.description}</p>
+                )}
+              </div>
+
+              {/* Download Button or Multi-Version Dropdown */}
+              <div className="pdf-lib-actions">
+                {book.pdfs.length > 1 ? (
+                  <PdfDropdown
+                    bookTitle={book.title}
+                    pdfs={book.pdfs}
+                    isOpen={openDropdownSlug === book.slug}
+                    onToggle={() =>
+                      setOpenDropdownSlug((prev) =>
+                        prev === book.slug ? null : book.slug
+                      )
+                    }
+                    onClose={() => setOpenDropdownSlug(null)}
+                  />
+                ) : (
+                  book.pdfs.map((pdfItem, idx) => (
                     <a
                       key={idx}
                       href={pdfItem.url}
@@ -368,12 +406,12 @@ export default function PdfLibrary() {
                       <img src={pdfIconImg} alt="" className="pdf-lib-btn-icon" />
                       <span>{pdfItem.label}</span>
                     </a>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+                  ))
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </main>
   )

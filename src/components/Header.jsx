@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import './Header.css'
+import logoImg from '../assets/images/logo.png'
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
@@ -53,20 +54,9 @@ export default function Header() {
             className="header-brand"
             onClick={() => handleNavClick('Home')}
           >
-            <span className="header-emblem" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <rect
-                  x="5"
-                  y="5"
-                  width="14"
-                  height="14"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                />
-              </svg>
-            </span>
+            <img src={logoImg} alt="" className="header-brand-logo" />
             <span className="header-brand-text">
-              The Qur&apos;an <span>Project</span>
+              The Qur&rsquo;&#256;n <span>Project</span>
             </span>
           </a>
 
@@ -127,9 +117,12 @@ export default function Header() {
         aria-hidden={!menuOpen}
       >
         <div className="drawer-top">
-          <span className="header-brand-text">
-            The Qur&apos;an <span>Project</span>
-          </span>
+          <div className="drawer-brand">
+            <img src={logoImg} alt="" className="header-brand-logo" />
+            <span className="header-brand-text">
+              The Qur&rsquo;&#256;n <span>Project</span>
+            </span>
+          </div>
           <button
             type="button"
             className="drawer-close"

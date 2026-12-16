@@ -179,44 +179,82 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem;
-  align-items: center;
+  align-items: stretch;
 }
 
 .pdp-pdf-group {
   position: relative;
+  display: inline-flex;
 }
 
-.pdp-split-control {
+/* Shared button look across Split PDF, Kindle, Print, and Cart */
+.pdp-split-control,
+.pdp-kindle-btn,
+.pdp-cart-btn,
+.pdp-print-btn {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 44px;
   border-radius: 8px;
-  overflow: hidden;
-  background-color: #FFFFFF;
   border: 1px solid #D8CBB9;
+  background-color: #FFFFFF;
+  color: #39291F;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
   box-shadow: 0 4px 14px -4px rgba(57, 41, 31, 0.12);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
-.pdp-split-control:hover {
+.pdp-split-control {
+  overflow: hidden;
+}
+
+.pdp-split-control:hover,
+.pdp-kindle-btn:hover,
+.pdp-cart-btn:hover,
+.pdp-print-btn:hover:not(:disabled) {
   transform: translateY(-1px);
   border-color: #70513E;
+  background-color: #FAF6F1;
   box-shadow: 0 8px 20px -4px rgba(57, 41, 31, 0.16);
+}
+
+.pdp-print-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
 .pdp-split-main {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.76rem 1.2rem;
-  color: #39291F;
-  background-color: #FFFFFF;
-  font-size: 0.88rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  padding: 0.72rem 1.15rem;
+  color: inherit;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
   text-decoration: none;
-  transition: background-color 0.2s ease;
+}
+
+.pdp-kindle-btn,
+.pdp-cart-btn,
+.pdp-print-btn {
+  padding: 0.72rem 1.2rem;
 }
 
 .pdp-split-main svg,
@@ -229,6 +267,32 @@
   flex-shrink: 0;
 }
 
+.pdp-actions .pdp-btn-img {
+  width: 22px !important;
+  height: 22px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+.pdp-actions .pdp-print-btn .pdp-btn-img,
+.pdp-actions .pdp-cart-btn .pdp-btn-img {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  max-width: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+  display: block !important;
+}
+
+.pdp-cart-btn svg,
+.pdp-cart-btn img {
+  color: #8A654E;
+}
+
 .pdp-icon-pdf {
   color: #B91C1C;
 }
@@ -237,16 +301,13 @@
   color: #B45309;
 }
 
-.pdp-split-main:hover {
-  background-color: #FAF6F1;
-}
-
 .pdp-split-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 0.7rem;
-  background-color: #FFFFFF;
+  align-self: stretch;
+  padding: 0 0.72rem;
+  background-color: transparent;
   color: #39291F;
   border: none;
   border-left: 1px solid #E6DDD0;
@@ -255,7 +316,7 @@
 }
 
 .pdp-split-trigger:hover {
-  background-color: #FAF6F1;
+  background-color: #F4ECE1;
 }
 
 .pdp-split-trigger svg {
@@ -268,72 +329,217 @@
   transform: rotate(180deg);
 }
 
-/* PDF Dropdown Popover */
+/* ================= PDF DROPDOWN POPOVER ================= */
 .pdp-popover {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  min-width: 210px;
+  min-width: 240px;
+  max-width: min(320px, calc(100vw - 32px));
   background-color: #FFFFFF;
-  border: 1px solid #E2D8C9;
+  border: 1px solid #D8CBB9;
   border-radius: 10px;
-  padding: 0.35rem;
-  box-shadow: 0 16px 36px rgba(57, 41, 31, 0.12);
+  padding: 0.4rem;
+  box-shadow: 0 16px 36px rgba(57, 41, 31, 0.14);
   z-index: 40;
-}
-
-.pdp-popover a {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.2rem;
+}
+
+.pdp-popover a:not(.pdp-popover-item a) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
   padding: 0.55rem 0.75rem;
   border-radius: 7px;
   text-decoration: none;
+  color: #39291F;
   transition: background-color 0.15s ease;
 }
 
-.pdp-popover a span {
+.pdp-popover a:not(.pdp-popover-item a):hover {
+  background-color: #FAF6F1;
+}
+
+.pdp-popover a:not(.pdp-popover-item a) span {
   font-size: 0.85rem;
   font-weight: 600;
   color: #39291F;
 }
 
-.pdp-popover a small {
+.pdp-popover a:not(.pdp-popover-item a) small {
   font-size: 0.73rem;
   color: #70513E;
 }
 
-.pdp-popover a:hover {
+.pdp-popover-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 7px;
+  transition: background-color 0.15s ease;
+}
+
+.pdp-popover-item:hover {
   background-color: #FAF6F1;
 }
 
-/* Kindle Button */
-.pdp-kindle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.76rem 1.25rem;
-  border-radius: 8px;
+.pdp-popover-item a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  text-decoration: none;
+  color: #39291F;
+  flex: 1;
+  min-width: 0;
+}
+
+.pdp-popover-item a span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #39291F;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdp-popover-item a small {
+  font-size: 0.73rem;
+  color: #70513E;
+}
+
+.pdp-popover-item button {
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
   border: 1px solid #D8CBB9;
   background-color: #FFFFFF;
   color: #39291F;
-  font-size: 0.88rem;
+  font-family: inherit;
+  font-size: 0.75rem;
   font-weight: 600;
-  text-decoration: none;
-  box-shadow: 0 4px 14px -4px rgba(57, 41, 31, 0.12);
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.pdp-kindle-btn:hover {
-  background-color: #FAF6F1;
-  border-color: #70513E;
-  box-shadow: 0 8px 20px -4px rgba(57, 41, 31, 0.16);
-  transform: translateY(-1px);
+.pdp-popover-item button:hover {
+  background-color: #39291F;
+  border-color: #39291F;
+  color: #FFFFFF;
 }
+
+.pdp-print-notice {
+  margin: 0.75rem 0 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  background-color: #F4ECE1;
+  border-left: 3px solid #70513E;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #39291F;
+}
+
+/** add to cart and print icon ***/
+.pdp-print-btn,
+.pdp-cart-btn {
+  padding: 0.76rem 1.2rem;
+  min-height: 44px;
+}
+
+.pdp-print-btn img,
+.pdp-cart-btn img {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  max-height: 18px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* ================= RESPONSIVE BREAKPOINTS ================= */
+@media (max-width: 992px) {
+  .pdp-actions {
+    gap: 0.7rem;
+  }
+
+  .pdp-split-main,
+  .pdp-kindle-btn,
+  .pdp-cart-btn,
+  .pdp-print-btn {
+    padding: 0.68rem 1.05rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .pdp-popover {
+    left: 0;
+    right: 0;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .pdp-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .pdp-pdf-group,
+  .pdp-split-control,
+  .pdp-kindle-btn,
+  .pdp-cart-btn,
+  .pdp-print-btn {
+    width: 100%;
+  }
+
+  .pdp-split-main {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .pdp-split-trigger {
+    padding: 0 0.85rem;
+  }
+
+  .pdp-popover-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+    padding: 0.65rem 0.75rem;
+  }
+
+  .pdp-popover-item button {
+    width: 100%;
+    text-align: center;
+    padding: 0.45rem 0.75rem;
+  }
+
+  .pdp-print-notice {
+    font-size: 0.82rem;
+    padding: 0.6rem 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .pdp-split-main,
+  .pdp-kindle-btn,
+  .pdp-cart-btn,
+  .pdp-print-btn {
+    font-size: 0.82rem;
+    gap: 0.45rem;
+  }
+}
+
 
 /* ================= LOWER EDITORIAL GRID ================= */
 .pdp-editorial-grid {
@@ -496,128 +702,3 @@
   }
 }
 
-/*********** print button **************************/
-.pdp-print-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 16px;
-  border-radius: 8px;
-  border: 1px solid rgba(36, 22, 14, 0.24);
-  background-color: #ffffff;
-  color: #24160e;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.pdp-print-btn:hover:not(:disabled) {
-  background-color: #f3eadc;
-  border-color: rgba(36, 22, 14, 0.45);
-}
-
-.pdp-print-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.pdp-popover-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 7px;
-}
-
-.pdp-popover-item:hover {
-  background-color: #f6efe4;
-}
-
-.pdp-popover-item a {
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: #24160e;
-  flex: 1;
-  min-width: 0;
-}
-
-.pdp-popover-item a span {
-  font-size: 0.86rem;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pdp-popover-item a small {
-  font-size: 0.74rem;
-  color: #76604e;
-}
-
-.pdp-popover-item button {
-  padding: 5px 9px;
-  border-radius: 6px;
-  border: 1px solid rgba(36, 22, 14, 0.2);
-  background-color: #fffaf2;
-  color: #24160e;
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.pdp-popover-item button:hover {
-  background-color: #24160e;
-  color: #fffaf2;
-}
-
-.pdp-print-notice {
-  margin: 12px 0 0;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background-color: #f3eadc;
-  border-left: 3px solid #24160e;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: #3b281c;
-}
-
-/* Tablet & Mobile Responsive */
-@media (max-width: 768px) {
-  .pdp-popover {
-    left: 0;
-    right: 0;
-    min-width: 220px;
-    max-width: calc(100vw - 32px);
-  }
-}
-
-@media (max-width: 600px) {
-  .pdp-print-btn {
-    width: 100%;
-    padding: 12px 14px;
-    font-size: 0.88rem;
-  }
-
-  .pdp-popover-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 10px;
-  }
-
-  .pdp-popover-item button {
-    width: 100%;
-    text-align: center;
-    padding: 7px 10px;
-  }
-
-  .pdp-print-notice {
-    font-size: 0.82rem;
-    padding: 9px 12px;
-  }
-}

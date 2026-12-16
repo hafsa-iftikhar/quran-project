@@ -355,7 +355,7 @@ const About = () => {
                 design resources that nurture understanding and lasting reflection.
               </p>
 
-              <Link to="/editions" className="about-craft-btn">
+              <Link to="/products" className="about-craft-btn">
                 Explore Editions
               </Link>
             </div>

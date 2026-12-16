@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import imageUrlBuilder from '@sanity/image-url'
 import { client } from '../sanity/client'
 import { defaultBooks } from './Products'
 import './ProductDetail.css'
 import pdfIconImg from '../assets/images/pdficon.webp'
 import kindleIconImg from '../assets/images/kindleicon.webp'
+import printIconImg from '../assets/images/printicon.webp'
+import cartIconImg from '../assets/images/addtocarticon.webp'
 
 const builder = imageUrlBuilder(client)
 const getSanityImg = (source, fallback) => {
@@ -33,6 +35,7 @@ const SINGLE_BOOK_QUERY = `*[(_type == "book" || _type == "product") && slug.cur
   longDescription,
   "pdfUrl": pdfFile.asset->url,
   kindleUrl,
+  cartUrl,
   image
 }`
 
@@ -73,6 +76,7 @@ const bookSpecsBySlug = {
     pdfUrl: '/pdfs/God-thereisnodoubt.pdf',
     pdfs: [],
     kindleUrl: 'https://www.amazon.co.uk/dp/B0GJ2XGM7X',
+    cartUrl: 'https://www.quranproject.org/God-There-Is-No-Doubt-19-p',
   },
   hadith: {
     title: '40 Hadiths sur le Coran (French)',
@@ -119,6 +123,7 @@ const bookSpecsBySlug = {
     pdfUrl: '/pdfs/40 Hadith - French.pdf',
     pdfs: [],
     kindleUrl: 'https://www.amazon.com',
+    cartUrl: 'https://www.quranproject.org/40-Hadith-on-the-Quran-3-p',
   },
   companion: {
     title: 'The Quran Companion: Quran Wiki',
@@ -136,11 +141,12 @@ const bookSpecsBySlug = {
     longDescription: [
       "New Book: The Qur'an Companion Book: Qur'an Wiki.",
       "The book is based on Qur'an Wiki, which started as an online project with the aim of consolidating the best available data relating to every Surah and Ayat of the Qur'an. Information on the themes of the Surahs, connections and relationships between them, important key words, background reasons for revelation, relevant hadith, lessons and guidance along with tools such as line-graphs, pie-charts, manuscripts, dictionaries, multiple Qur'anic commentaries in English and Arabic, were combined together to produce a treasure-trove of information.",
-      "The book includes all 114 Surah overviews and serves as a handbook/companion to the study of the Qur'an.",
+      'The book includes all 114 Surah overviews and serves as a handbook/companion to the study of the Qur\'an.',
     ],
     pdfUrl: '/pdfs/QuranWiki.pdf',
     pdfs: [],
     kindleUrl: 'https://www.amazon.com',
+    cartUrl: 'https://www.quranproject.org/The-Quran-Companion-Quran-Wiki-7-p',
   },
   quran: {
     title: 'The Quran Project',
@@ -154,10 +160,10 @@ const bookSpecsBySlug = {
     whatsInside: [
       'An easy to understand complete English translation',
       'Surah (chapter) Introductions',
-      'Introduction to the Study of the Qur\'an',
+      "Introduction to the Study of the Qur'an",
       'Biography of The Prophet Muhammad',
-      'Preservation of the Qur\'an',
-      'Scientific Miracles of The Qur\'an',
+      "Preservation of the Qur'an",
+      "Scientific Miracles of The Qur'an",
       'Old and New Testament Prophecies of Prophet Muhammad',
       'Short Guide to Prayer',
       'Women in Islam',
@@ -174,7 +180,9 @@ const bookSpecsBySlug = {
     ],
     pdfUrl: '/pdfs/thequran.pdf',
     pdfs: [],
-    kindleUrl: 'https://www.amazon.co.uk/Quran-Project-B-al-Mehri-ebook/dp/B087FBP47D/ref=sr_1_1?dchild=1&qid=1593131877&refinements=p_27%3AThe%20Quran%20Project%20A.B.%20al-Mehri&s=digital-text&sr=1-1&text=The%20Quran%20Project%20A.B.%20al-Mehri',
+    kindleUrl:
+      'https://www.amazon.co.uk/Quran-Project-B-al-Mehri-ebook/dp/B087FBP47D/ref=sr_1_1?dchild=1&qid=1593131877&refinements=p_27%3AThe%20Quran%20Project%20A.B.%20al-Mehri&s=digital-text&sr=1-1&text=The%20Quran%20Project%20A.B.%20al-Mehri',
+    cartUrl: 'https://www.quranproject.org/The-Quran-Project-1-p',
   },
   coranul: {
     title: 'Coranul (The Quran Project Romanian Translation)',
@@ -191,6 +199,7 @@ const bookSpecsBySlug = {
     pdfUrl: '/pdfs/Coranu.pdf',
     pdfs: [],
     kindleUrl: 'https://www.amazon.com',
+    cartUrl: 'https://www.quranproject.org/Coranul-The-Quran-Project-Romanian-Translation-8-p',
   },
   elcoran: {
     title: 'El Coran (The Quran Project Spanish Translation)',
@@ -223,6 +232,7 @@ const bookSpecsBySlug = {
     pdfUrl: '/pdfs/El-Coran.pdf',
     pdfs: [],
     kindleUrl: 'https://www.amazon.com',
+    cartUrl: 'https://www.quranproject.org/El-Coran-The-Quran-Project-Spanish-Translation-18-p',
   },
   prayer: {
     title: 'The Muslim Prayer Guide',
@@ -239,6 +249,7 @@ const bookSpecsBySlug = {
     pdfUrl: '/pdfs/PrayerGuide.pdf',
     pdfs: [],
     kindleUrl: 'https://www.amazon.com',
+    cartUrl: 'https://www.quranproject.org/The-Muslim-Prayer-Guide-22-p',
   },
   amour: {
     dimensions: '14.8 × 21.0 cm',
@@ -255,6 +266,7 @@ const bookSpecsBySlug = {
     pdfUrl: '/pdfs/loveofAllahFrench.pdf',
     pdfs: [],
     kindleUrl: 'https://www.amazon.com',
+    cartUrl: 'https://www.quranproject.org/Love-of-Allah---Experience-the-Beauty-of-Salah-4-p',
   },
   kopah: {
     title: 'Kopah (The Quran Project Russian Translation)',
@@ -287,6 +299,7 @@ const bookSpecsBySlug = {
     pdfUrl: '/pdfs/Kopah.pdf',
     pdfs: [],
     kindleUrl: 'https://www.amazon.com',
+    cartUrl: 'https://www.quranproject.org/Kopah-The-Quran-Project-Russian-Translation-17-p',
   },
   hajj: {
     dimensions: '12.5 × 19.0 cm',
@@ -303,6 +316,7 @@ const bookSpecsBySlug = {
     pdfUrl: '/pdfs/umrah-and-hajj-guide.pdf',
     pdfs: [],
     kindleUrl: 'https://www.amazon.com',
+    cartUrl: 'https://www.quranproject.org/hajj-and-umrah-guide',
   },
   koranen: {
     title: 'KORANEN (The Quran Project Danish Translation)',
@@ -328,6 +342,7 @@ const bookSpecsBySlug = {
     pdfUrl: '/pdfs/KORANEN.pdf',
     pdfs: [],
     kindleUrl: 'https://www.amazon.com',
+    cartUrl: 'https://www.quranproject.org/KORANEN-The-Quran-Project-Danish-Translation-25-p',
   },
   salah: {
     title: 'Love of Allah - Experience the Beauty of Salah',
@@ -356,6 +371,7 @@ const bookSpecsBySlug = {
     ],
     pdfUrl: '/pdfs/loveofAllah.pdf',
     kindleUrl: 'https://www.amazon.co.uk/dp/B0GRWK6BY9',
+    cartUrl: 'https://www.quranproject.org/Love-of-Allah---Experience-the-Beauty-of-Salah-4-p',
   },
   science: {
     title: 'Scientific Truths and the Quran',
@@ -379,7 +395,7 @@ const bookSpecsBySlug = {
       'Light and Levels of Darkness in the Oceans',
       "The Qur'an on Duality in Creation",
       'Chlorophyll - The Green Pigment',
-      'The Uniqueness of Fingertips',
+      'The Uniqueness of Fingtips',
       'The Skin - Sensation of Pain',
       'Frontal Lobe of the Brain',
       'Behavioural Patterns of Species are like Humans',
@@ -392,13 +408,11 @@ const bookSpecsBySlug = {
       "It is filled with important facts which were revealed at a point in human history when no man could possibly have known them. The Qur'an speaks about the origins of the universe, workings of celestial bodies, stages of embryonic human development, behavioural patterns of species, historical and archaeological truths, etc. The Qur'an contains over 6,000 Ayat [verses] with over 70,000 words, yet it is a fact that not a single word, phrase, sentence or topic needs to be revised.",
       "It is also the case that a writer usually has knowledge of a specific subject or a few related subjects. For example, one can write about history or economics or philosophy or physics etc. But it is not possible for a human being to write simultaneously on a great variety of different subjects with such in-depth and accurate information. Even a casual reader finds that the Qur'an discusses an array of subjects with the accuracy and precision to make them appear to be the observations of an eye witness expert.",
     ],
-    pdfs: [
-      { label: 'English Edition (PDF)', url: '/pdfs/Scientifictruths.pdf' },
-      { label: 'Spanish Edition (PDF)', url: '/pdfs/Scientifictruths(Spanish).pdf' },
-      { label: 'Portuguese Edition (PDF)', url: '/pdfs/Scientifictruths(Portuguese).pdf' },
-    ],
     pdfUrl: '/pdfs/Scientifictruths.pdf',
-    kindleUrl: 'https://www.amazon.co.uk/Scientific-Truths-Quran-Project-ebook/dp/B086XJS5X1/ref=sr_1_4?dchild=1&qid=1593132964&refinements=p_27%3AThe+Quran+Project+A.B.+al-Mehri&s=digital-text&sr=1-4&text=The+Quran+Project+A.B.+al-Mehri',
+    pdfs: [],
+    kindleUrl:
+      'https://www.amazon.co.uk/Scientific-Truths-Quran-Project-ebook/dp/B086XJS5X1/ref=sr_1_4?dchild=1&qid=1593132964&refinements=p_27%3AThe+Quran+Project+A.B.+al-Mehri&s=digital-text&sr=1-4&text=The+Quran+Project+A.B.+al-Mehri',
+    cartUrl: 'https://www.quranproject.org/Scientific-Truths-and-the-Quran-2-p',
   },
 }
 
@@ -420,11 +434,15 @@ const buildBookData = (base, slugKey) => {
     pdfs: pdfList,
     pdfUrl: pdfList[0]?.url || spec.pdfUrl || '',
     kindleUrl: spec.kindleUrl || '',
+    cartUrl: spec.cartUrl || '',
   }
 }
 
+const CART_ROUTE = '/cart'
+
 export default function ProductDetail() {
   const { slug } = useParams()
+  const navigate = useNavigate()
   const matchedBase = defaultBooks.find((b) => b.slug === slug) || null
   const initialBook = buildBookData(matchedBase, slug)
 
@@ -480,6 +498,7 @@ export default function ProductDetail() {
           pdfs: mergedPdfs,
           pdfUrl: data.pdfUrl || mergedPdfs[0]?.url || localBuilt?.pdfUrl || '',
           kindleUrl: data.kindleUrl || localBuilt?.kindleUrl || '',
+          cartUrl: data.cartUrl || localBuilt?.cartUrl || '',
           image: getSanityImg(data.image, localBuilt?.image || ''),
         })
       })
@@ -516,6 +535,26 @@ export default function ProductDetail() {
 
   const hasSpecs = Boolean(book.dimensions || book.weight || book.pages)
   const primaryPdfUrl = (book.pdfs && book.pdfs[0]?.url) || book.pdfUrl || ''
+
+  const handleAddToCart = () => {
+    const targetUrl = book.cartUrl || CART_ROUTE
+    const itemPayload = {
+      id: book.id || book.slug,
+      slug: book.slug,
+      title: book.title,
+      format: book.format,
+      language: book.language,
+      image: book.image,
+      quantity: 1,
+    }
+
+    if (/^https?:\/\//i.test(targetUrl)) {
+      window.open(targetUrl, '_blank', 'noopener,noreferrer')
+      return
+    }
+
+    navigate(targetUrl, { state: { item: itemPayload } })
+  }
 
   const handlePrintPdf = (url = primaryPdfUrl) => {
     if (!url) {
@@ -622,7 +661,7 @@ export default function ProductDetail() {
               </div>
             )}
 
-            {/* Download, Print & Kindle Action Bar */}
+            {/* Download, Kindle, Print & Add to Cart Action Bar */}
             <div className="pdp-actions">
               <div className="pdp-pdf-group" ref={dropdownRef}>
                 <div className="pdp-split-control">
@@ -725,22 +764,17 @@ export default function ProductDetail() {
                 disabled={!primaryPdfUrl}
                 className="pdp-print-btn"
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="6 9 6 2 18 2 18 9" />
-                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                  <rect x="6" y="14" width="12" height="8" />
-                </svg>
+                <img src={printIconImg} alt="" className="pdp-btn-img" />
                 <span>Print Book</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className="pdp-cart-btn"
+              >
+                <img src={cartIconImg} alt="" className="pdp-btn-img" />
+                <span>Add to Cart</span>
               </button>
             </div>
 
