@@ -140,6 +140,16 @@ const defaultCounterStats = [
 
 export default function Home() {
   const [homepage, setHomepage] = useState(null)
+  const [closingForm, setClosingForm] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+  })
+  const [closingStatus, setClosingStatus] = useState({
+    sending: false,
+    sent: false,
+    error: '',
+  })
 
   useEffect(() => {
     client
@@ -152,6 +162,42 @@ export default function Home() {
         console.error('SANITY ERROR:', error)
       })
   }, [])
+
+  const handleClosingChange = (e) => {
+    const { name, value } = e.target
+    setClosingForm((prev) => ({ ...prev, [name]: value }))
+  }
+
+  const handleClosingSubmit = async (e) => {
+    e.preventDefault()
+    setClosingStatus({ sending: true, sent: false, error: '' })
+
+    try {
+      const endpoint = import.meta.env.VITE_MAIL_ENDPOINT || '/api/send-mail.php'
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formType: 'closing',
+          ...closingForm,
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Failed to submit your request.')
+      }
+
+      setClosingForm({ fullName: '', email: '', phone: '' })
+      setClosingStatus({ sending: false, sent: true, error: '' })
+    } catch (err) {
+      setClosingStatus({
+        sending: false,
+        sent: false,
+        error: err.message || 'Something went wrong. Please try again.',
+      })
+    }
+  }
 
   const portfolioPillars = homepage?.portfolioPillars?.length
     ? homepage.portfolioPillars
@@ -812,7 +858,7 @@ export default function Home() {
 
               <form
                 className="closing-notebook-form"
-                onSubmit={(e) => e.preventDefault()}
+                onSubmit={handleClosingSubmit}
               >
                 <input
                   type="text"
@@ -820,6 +866,8 @@ export default function Home() {
                   placeholder="Full Name"
                   aria-label="Full Name"
                   className="closing-notebook-input"
+                  value={closingForm.fullName}
+                  onChange={handleClosingChange}
                   required
                 />
                 <input
@@ -828,6 +876,8 @@ export default function Home() {
                   placeholder="Email Address"
                   aria-label="Email Address"
                   className="closing-notebook-input"
+                  value={closingForm.email}
+                  onChange={handleClosingChange}
                   required
                 />
                 <input
@@ -836,10 +886,27 @@ export default function Home() {
                   placeholder="Phone Number"
                   aria-label="Phone Number"
                   className="closing-notebook-input"
+                  value={closingForm.phone}
+                  onChange={handleClosingChange}
                 />
-                <button type="submit" className="closing-notebook-submit">
-                  Submit Your Request
+                <button
+                  type="submit"
+                  className="closing-notebook-submit"
+                  disabled={closingStatus.sending}
+                >
+                  {closingStatus.sending ? 'Sending...' : 'Submit Your Request'}
                 </button>
+
+                {closingStatus.sent && (
+                  <p className="closing-notebook-feedback" role="status">
+                    Your request has been sent.
+                  </p>
+                )}
+                {closingStatus.error && (
+                  <p className="closing-notebook-feedback" role="alert">
+                    {closingStatus.error}
+                  </p>
+                )}
               </form>
 
               <div className="closing-notebook-spiral" aria-hidden="true" />

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import imageUrlBuilder from '@sanity/image-url'
+import { client } from '../sanity/client'
 import pdfIconImg from '../assets/images/pdficon.webp'
 
-// Update these filenames to match your actual images in src/assets/images/
 import godImg from '../assets/images/pdfbook12.webp'
 import hadithImg from '../assets/images/pdfbook11.webp'
 import companionImg from '../assets/images/pdfbook10.webp'
@@ -19,7 +20,40 @@ import scienceImg from '../assets/images/pdfbook1.webp'
 
 import './PdfLibrary.css'
 
-const PDF_BOOKS_DATA = [
+const builder = imageUrlBuilder(client)
+const getSanityImg = (source, fallback) => {
+  if (!source?.asset) return fallback
+  try {
+    return builder.image(source).url() || fallback
+  } catch {
+    return fallback
+  }
+}
+
+const PDF_LIBRARY_PAGE_QUERY = `*[_type == "pdfLibraryPage"][0]{
+  eyebrow,
+  title,
+  subtitle
+}`
+
+const PDF_BOOKS_QUERY = `*[_type == "pdfBook"] | order(_createdAt asc){
+  _id,
+  title,
+  "slug": slug.current,
+  language,
+  format,
+  pages,
+  description,
+  image,
+  "singlePdfUrl": pdfFile.asset->url,
+  pdfs[]{
+    label,
+    url,
+    "fileUrl": file.asset->url
+  }
+}`
+
+const DEFAULT_PDF_BOOKS_DATA = [
   {
     slug: 'god',
     title: 'God: There Is No Doubt!',
@@ -247,21 +281,85 @@ function PdfDropdown({ bookTitle, pdfs, isOpen, onToggle, onClose }) {
 export default function PdfLibrary() {
   const [selectedLang, setSelectedLang] = useState('All')
   const [openDropdownSlug, setOpenDropdownSlug] = useState(null)
+  const [pageData, setPageData] = useState(null)
+  const [sanityBooks, setSanityBooks] = useState([])
+
+  useEffect(() => {
+    let active = true
+
+    client
+      .fetch(PDF_LIBRARY_PAGE_QUERY)
+      .then((data) => {
+        if (active && data) setPageData(data)
+      })
+      .catch((err) => {
+        console.error('SANITY PDF LIBRARY PAGE ERROR:', err)
+      })
+
+    client
+      .fetch(PDF_BOOKS_QUERY)
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setSanityBooks(data)
+        }
+      })
+      .catch((err) => {
+        console.error('SANITY PDF BOOKS ERROR:', err)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const pdfBooksData = useMemo(() => {
+    if (!sanityBooks.length) return DEFAULT_PDF_BOOKS_DATA
+
+    return sanityBooks.map((item, idx) => {
+      const fallback = DEFAULT_PDF_BOOKS_DATA[idx % DEFAULT_PDF_BOOKS_DATA.length]
+      const mappedPdfs = Array.isArray(item.pdfs)
+        ? item.pdfs
+            .map((p, pIdx) => ({
+              label: p.label || fallback.pdfs?.[pIdx]?.label || 'Download PDF',
+              url: p.fileUrl || p.url || fallback.pdfs?.[pIdx]?.url || '',
+            }))
+            .filter((p) => p.url)
+        : []
+
+      const finalPdfs =
+        mappedPdfs.length > 0
+          ? mappedPdfs
+          : item.singlePdfUrl
+            ? [{ label: 'Download PDF', url: item.singlePdfUrl }]
+            : fallback.pdfs || []
+
+      return {
+        slug: item.slug || fallback.slug || item._id || `pdf-${idx}`,
+        title: item.title || fallback.title,
+        language: item.language || fallback.language,
+        format: item.format || fallback.format || 'BOOK',
+        pages: item.pages ?? fallback.pages ?? '',
+        description: item.description || fallback.description || '',
+        image: getSanityImg(item.image, fallback.image),
+        pdfs: finalPdfs,
+      }
+    })
+  }, [sanityBooks])
 
   const totalPdfFiles = useMemo(
-    () => PDF_BOOKS_DATA.reduce((sum, item) => sum + item.pdfs.length, 0),
-    []
+    () => pdfBooksData.reduce((sum, item) => sum + (item.pdfs?.length || 0), 0),
+    [pdfBooksData]
   )
 
   const languages = useMemo(() => {
-    const unique = Array.from(new Set(PDF_BOOKS_DATA.map((b) => b.language)))
+    const unique = Array.from(new Set(pdfBooksData.map((b) => b.language).filter(Boolean)))
     return ['All', ...unique]
-  }, [])
+  }, [pdfBooksData])
 
   const filteredBooks = useMemo(() => {
-    if (selectedLang === 'All') return PDF_BOOKS_DATA
-    return PDF_BOOKS_DATA.filter((book) => book.language === selectedLang)
-  }, [selectedLang])
+    if (selectedLang === 'All') return pdfBooksData
+    return pdfBooksData.filter((book) => book.language === selectedLang)
+  }, [pdfBooksData, selectedLang])
 
   return (
     <main className="pdf-lib-wrapper">
@@ -269,17 +367,21 @@ export default function PdfLibrary() {
         {/* Clean Editorial Header on Pure White */}
         <header className="pdf-lib-header">
           <div className="pdf-lib-header-main">
-            <span className="pdf-lib-eyebrow">Digital Library</span>
-            <h1 className="pdf-lib-title">Free PDF Publications</h1>
+            <span className="pdf-lib-eyebrow">
+              {pageData?.eyebrow || 'Digital Library'}
+            </span>
+            <h1 className="pdf-lib-title">
+              {pageData?.title || 'Free PDF Publications'}
+            </h1>
             <p className="pdf-lib-subtitle">
-              Browse and download complete digital editions, translations, and
-              study guides directly to your device at no cost.
+              {pageData?.subtitle ||
+                'Browse and download complete digital editions, translations, and study guides directly to your device at no cost.'}
             </p>
           </div>
 
           <div className="pdf-lib-stats" aria-label="Library overview">
             <div className="pdf-lib-stat">
-              <strong>{PDF_BOOKS_DATA.length}</strong>
+              <strong>{pdfBooksData.length}</strong>
               <span>Titles</span>
             </div>
             <div className="pdf-lib-stat-divider" aria-hidden="true" />
@@ -318,8 +420,6 @@ export default function PdfLibrary() {
             {filteredBooks.length === 1 ? 'publication' : 'publications'}
             {selectedLang !== 'All' ? ` in ${selectedLang}` : ''}
           </span>
-
-          
         </div>
 
         {/* Publications List */}

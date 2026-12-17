@@ -90,17 +90,44 @@ export default function Contact() {
     message: '',
   })
   const [submitted, setSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   const [openFaq, setOpenFaq] = useState(0)
 
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
     if (submitted) setSubmitted(false)
+    if (submitError) setSubmitError('')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setSubmitted(true)
+    setIsSubmitting(true)
+    setSubmitError('')
+
+    try {
+      const endpoint = import.meta.env.VITE_MAIL_ENDPOINT || '/api/send-mail.php'
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          formType: 'contact',
+          ...formData,
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Failed to send message.')
+      }
+
+      setSubmitted(true)
+    } catch (err) {
+      setSubmitError(err.message || 'Something went wrong. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -233,7 +260,7 @@ export default function Contact() {
                   <h4>Thank you, {formData.fullName || 'Friend'}!</h4>
                   <p>
                     Your message regarding <strong>{formData.topic}</strong> has
-                    been recorded. Our team will get back to you at{' '}
+                    been sent. Our team will get back to you at{' '}
                     <strong>{formData.email}</strong> shortly.
                   </p>
                   <button
@@ -249,6 +276,7 @@ export default function Contact() {
                         message: '',
                       })
                       setSubmitted(false)
+                      setSubmitError('')
                     }}
                   >
                     Send Another Message
@@ -341,8 +369,18 @@ export default function Contact() {
                     />
                   </div>
 
-                  <button type="submit" className="contact-submit-btn">
-                    <span>Send Message</span>
+                  {submitError && (
+                    <p role="alert">
+                      {submitError}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="contact-submit-btn"
+                    disabled={isSubmitting}
+                  >
+                    <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
                     <span aria-hidden="true">&rsaquo;</span>
                   </button>
                 </form>

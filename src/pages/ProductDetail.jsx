@@ -34,6 +34,7 @@ const SINGLE_BOOK_QUERY = `*[(_type == "book" || _type == "product") && slug.cur
   whatsInside,
   longDescription,
   "pdfUrl": pdfFile.asset->url,
+  "mouPdfUrl": mouPdfFile.asset->url,
   kindleUrl,
   cartUrl,
   image
@@ -409,7 +410,11 @@ const bookSpecsBySlug = {
       "It is also the case that a writer usually has knowledge of a specific subject or a few related subjects. For example, one can write about history or economics or philosophy or physics etc. But it is not possible for a human being to write simultaneously on a great variety of different subjects with such in-depth and accurate information. Even a casual reader finds that the Qur'an discusses an array of subjects with the accuracy and precision to make them appear to be the observations of an eye witness expert.",
     ],
     pdfUrl: '/pdfs/Scientifictruths.pdf',
-    pdfs: [],
+    pdfs: [
+      { label: 'English Edition', url: '/pdfs/Scientifictruths.pdf' },
+      { label: 'Spanish Edition', url: '/pdfs/Scientifictruths(Spanish).pdf' },
+      { label: 'Portuguese Edition', url: '/pdfs/Scientifictruths(Portuguese).pdf' },
+    ],
     kindleUrl:
       'https://www.amazon.co.uk/Scientific-Truths-Quran-Project-ebook/dp/B086XJS5X1/ref=sr_1_4?dchild=1&qid=1593132964&refinements=p_27%3AThe+Quran+Project+A.B.+al-Mehri&s=digital-text&sr=1-4&text=The+Quran+Project+A.B.+al-Mehri',
     cartUrl: 'https://www.quranproject.org/Scientific-Truths-and-the-Quran-2-p',
@@ -433,6 +438,7 @@ const buildBookData = (base, slugKey) => {
     longDescription: spec.longDescription || [base.shortDescription],
     pdfs: pdfList,
     pdfUrl: pdfList[0]?.url || spec.pdfUrl || '',
+    mouPdfUrl: spec.mouPdfUrl || '',
     kindleUrl: spec.kindleUrl || '',
     cartUrl: spec.cartUrl || '',
   }
@@ -449,13 +455,33 @@ export default function ProductDetail() {
   const [book, setBook] = useState(initialBook)
   const [pdfMenuOpen, setPdfMenuOpen] = useState(false)
   const [printNotice, setPrintNotice] = useState('')
+  const [mouMenuOpen, setMouMenuOpen] = useState(false)
+  const [mouModalOpen, setMouModalOpen] = useState(false)
+  const [mouSubmitted, setMouSubmitted] = useState(false)
+  const [mouSending, setMouSending] = useState(false)
+  const [mouError, setMouError] = useState('')
+  const [mouForm, setMouForm] = useState({
+    fullName: '',
+    organization: '',
+    email: '',
+    contactNumber: '',
+    bookTitle: '',
+    mouRequirement: 'MOU PDF',
+    quantity: '',
+    message: '',
+  })
+
   const dropdownRef = useRef(null)
+  const mouDropdownRef = useRef(null)
   const printFrameRef = useRef(null)
 
   useEffect(() => {
     window.scrollTo(0, 0)
     setPdfMenuOpen(false)
     setPrintNotice('')
+    setMouMenuOpen(false)
+    setMouModalOpen(false)
+    setMouSubmitted(false)
     const localBase = defaultBooks.find((b) => b.slug === slug) || null
     setBook(buildBookData(localBase, slug))
 
@@ -497,6 +523,7 @@ export default function ProductDetail() {
                 : localBuilt?.longDescription || [],
           pdfs: mergedPdfs,
           pdfUrl: data.pdfUrl || mergedPdfs[0]?.url || localBuilt?.pdfUrl || '',
+          mouPdfUrl: data.mouPdfUrl || localBuilt?.mouPdfUrl || '',
           kindleUrl: data.kindleUrl || localBuilt?.kindleUrl || '',
           cartUrl: data.cartUrl || localBuilt?.cartUrl || '',
           image: getSanityImg(data.image, localBuilt?.image || ''),
@@ -513,6 +540,9 @@ export default function ProductDetail() {
     const handleOutsideClick = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
         setPdfMenuOpen(false)
+      }
+      if (mouDropdownRef.current && !mouDropdownRef.current.contains(e.target)) {
+        setMouMenuOpen(false)
       }
     }
     document.addEventListener('mousedown', handleOutsideClick)
@@ -535,6 +565,7 @@ export default function ProductDetail() {
 
   const hasSpecs = Boolean(book.dimensions || book.weight || book.pages)
   const primaryPdfUrl = (book.pdfs && book.pdfs[0]?.url) || book.pdfUrl || ''
+  const mouPdfUrl = book.mouPdfUrl || '/pdfs/MOU-Agreement.pdf'
 
   const handleAddToCart = () => {
     const targetUrl = book.cartUrl || CART_ROUTE
@@ -593,6 +624,51 @@ export default function ProductDetail() {
 
     iframe.src = url
   }
+
+  const openMouInquiryModal = () => {
+  setMouMenuOpen(false)
+  setMouSubmitted(false)
+  setMouError('')
+  setMouForm((prev) => ({
+    ...prev,
+    bookTitle: book.title || '',
+  }))
+  setMouModalOpen(true)
+}
+
+const handleMouFieldChange = (e) => {
+  const { name, value } = e.target
+  setMouForm((prev) => ({ ...prev, [name]: value }))
+}
+
+const handleMouSubmit = async (e) => {
+  e.preventDefault()
+  setMouSending(true)
+  setMouError('')
+
+  try {
+    const endpoint = import.meta.env.VITE_MAIL_ENDPOINT || '/api/send-mail.php'
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        formType: 'mou',
+        ...mouForm,
+      }),
+    })
+
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || 'Failed to send MOU inquiry.')
+    }
+
+    setMouSubmitted(true)
+  } catch (err) {
+    setMouError(err.message || 'Something went wrong. Please try again.')
+  } finally {
+    setMouSending(false)
+  }
+}
 
   return (
     <main className="pdp-wrapper">
@@ -661,42 +737,40 @@ export default function ProductDetail() {
               </div>
             )}
 
-            {/* Download, Kindle, Print & Add to Cart Action Bar */}
+            {/* Two-Button Action Bar: Add to Cart + PDF, Kindle & Print Dropdown */}
             <div className="pdp-actions">
-              <div className="pdp-pdf-group" ref={dropdownRef}>
-                <div className="pdp-split-control">
-                  <a
-                    href={primaryPdfUrl || '#'}
-                    download
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="pdp-split-main"
-                  >
-                    <img src={pdfIconImg} alt="" className="pdp-btn-img" />
-                    <span>Download PDF</span>
-                  </a>
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className="pdp-cart-btn"
+              >
+                <img src={cartIconImg} alt="" className="pdp-btn-img" />
+                <span>Add to Cart</span>
+              </button>
 
-                  <button
-                    type="button"
-                    className="pdp-split-trigger"
-                    onClick={() => setPdfMenuOpen((prev) => !prev)}
-                    aria-expanded={pdfMenuOpen}
-                    aria-label="More PDF options"
+              <div className="pdp-pdf-group" ref={dropdownRef}>
+                <button
+                  type="button"
+                  className="pdp-options-btn"
+                  onClick={() => setPdfMenuOpen((prev) => !prev)}
+                  aria-expanded={pdfMenuOpen}
+                  aria-haspopup="menu"
+                >
+                  <img src={pdfIconImg} alt="" className="pdp-btn-img" />
+                  <span>PDF, Kindle &amp; Print</span>
+                  <svg
+                    className={`pdp-caret ${pdfMenuOpen ? 'is-rotated' : ''}`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
                   >
-                    <svg
-                      className={pdfMenuOpen ? 'is-rotated' : ''}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </button>
-                </div>
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
 
                 {pdfMenuOpen && (
-                  <div className="pdp-popover">
+                  <div className="pdp-popover" role="menu">
                     {book.pdfs && book.pdfs.length > 0 ? (
                       book.pdfs.map((item, idx) => (
                         <div key={idx} className="pdp-popover-item">
@@ -707,7 +781,10 @@ export default function ProductDetail() {
                             rel="noopener noreferrer"
                             onClick={() => setPdfMenuOpen(false)}
                           >
-                            <span>{item.label}</span>
+                            <span className="pdp-popover-row">
+                              <img src={pdfIconImg} alt="" className="pdp-btn-img" />
+                              <span>{item.label}</span>
+                            </span>
                             <small>Download / Open PDF</small>
                           </a>
                           <button
@@ -717,78 +794,131 @@ export default function ProductDetail() {
                               handlePrintPdf(item.url)
                             }}
                           >
-                            Print edition
+                            <img src={printIconImg} alt="" className="pdp-popover-mini-img" />
+                            <span>Print</span>
                           </button>
                         </div>
                       ))
                     ) : (
-                      <>
-                        <a
-                          href={book.pdfUrl || '#'}
-                          download
-                          onClick={() => setPdfMenuOpen(false)}
-                        >
-                          <span>Save PDF File</span>
-                          <small>Direct Download</small>
-                        </a>
-                        <a
-                          href={book.pdfUrl || '#'}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setPdfMenuOpen(false)}
-                        >
-                          <span>Open in Reader</span>
-                          <small>New Tab</small>
-                        </a>
-                      </>
+                      primaryPdfUrl && (
+                        <>
+                          <div className="pdp-popover-item">
+                            <a
+                              href={primaryPdfUrl}
+                              download
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setPdfMenuOpen(false)}
+                            >
+                              <span className="pdp-popover-row">
+                                <img src={pdfIconImg} alt="" className="pdp-btn-img" />
+                                <span>Save PDF File</span>
+                              </span>
+                              <small>Direct Download</small>
+                            </a>
+                            <button
+                              type="button"
+                              disabled={!primaryPdfUrl}
+                              onClick={() => {
+                                setPdfMenuOpen(false)
+                                handlePrintPdf(primaryPdfUrl)
+                              }}
+                            >
+                              <img src={printIconImg} alt="" className="pdp-popover-mini-img" />
+                              <span>Print</span>
+                            </button>
+                          </div>
+                          <a
+                            href={primaryPdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setPdfMenuOpen(false)}
+                          >
+                            <span>Open in Reader</span>
+                            <small>New Tab</small>
+                          </a>
+                        </>
+                      )
+                    )}
+
+                    {book.kindleUrl && (
+                      <a
+                        href={book.kindleUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setPdfMenuOpen(false)}
+                      >
+                        <span className="pdp-popover-row">
+                          <img src={kindleIconImg} alt="" className="pdp-btn-img" />
+                          <span>Read on Kindle</span>
+                        </span>
+                        <small>Amazon Kindle</small>
+                      </a>
                     )}
                   </div>
                 )}
               </div>
-
-              {book.kindleUrl && (
-                <a
-                  href={book.kindleUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pdp-kindle-btn"
-                >
-                  <img src={kindleIconImg} alt="" className="pdp-btn-img" />
-                  <span>Read on Kindle</span>
-                </a>
-              )}
-
-              <button
-                type="button"
-                onClick={() => handlePrintPdf(primaryPdfUrl)}
-                disabled={!primaryPdfUrl}
-                className="pdp-print-btn"
-              >
-                <img src={printIconImg} alt="" className="pdp-btn-img" />
-                <span>Print Book</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className="pdp-cart-btn"
-              >
-                <img src={cartIconImg} alt="" className="pdp-btn-img" />
-                <span>Add to Cart</span>
-              </button>
             </div>
 
-            {printNotice && (
-              <p className="pdp-print-notice" role="status">
-                {printNotice}
-              </p>
-            )}
+            {/* Separate MOU Details Control & Dropdown */}
+<div className="pdp-mou-bar">
+  <div className="pdp-mou-group" ref={mouDropdownRef}>
+    <button
+      type="button"
+      className="pdp-mou-btn"
+      onClick={() => setMouMenuOpen((prev) => !prev)}
+      aria-expanded={mouMenuOpen}
+      aria-haspopup="menu"
+    >
+      <span>MOU Details</span>
+      <svg
+        className={`pdp-caret ${mouMenuOpen ? 'is-rotated' : ''}`}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </button>
 
-            <iframe
-              ref={printFrameRef}
-              title="Book PDF Print Frame"
-              style={{ display: 'none' }}
-            />
+    {mouMenuOpen && (
+      <div className="pdp-popover pdp-mou-popover" role="menu">
+        <a
+          href={mouPdfUrl}
+          download
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => setMouMenuOpen(false)}
+        >
+          <span>MOU PDF</span>
+          <small>Download MOU document</small>
+        </a>
+
+        <button
+          type="button"
+          className="pdp-mou-menu-btn"
+          onClick={openMouInquiryModal}
+        >
+          <span>MOU Inquiry</span>
+          <small>Submit institutional &amp; book request</small>
+        </button>
+      </div>
+    )}
+  </div>
+</div>
+
+{printNotice && (
+  <p className="pdp-print-notice" role="status">
+    {printNotice}
+  </p>
+)}
+
+<iframe
+  ref={printFrameRef}
+  title="Book PDF Print Frame"
+  style={{ display: 'none' }}
+/>
           </div>
         </section>
 
@@ -841,6 +971,187 @@ export default function ProductDetail() {
           )}
         </section>
       </div>
+
+      {/* MOU Inquiry Modal */}
+      {mouModalOpen && (
+        <div
+          className="pdp-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mou-modal-title"
+          onClick={() => setMouModalOpen(false)}
+        >
+          <div className="pdp-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="pdp-modal-header">
+              <div>
+                <span className="pdp-section-eyebrow">Memorandum of Understanding</span>
+                <h2 id="mou-modal-title" className="pdp-modal-title">
+                  MOU Inquiry Form
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="pdp-modal-close"
+                aria-label="Close MOU inquiry form"
+                onClick={() => setMouModalOpen(false)}
+              >
+                &times;
+              </button>
+            </div>
+
+            {mouSubmitted ? (
+              <div className="pdp-modal-success">
+                <p>
+                  Thank you, <strong>{mouForm.fullName || 'Partner'}</strong>. Your MOU
+                  inquiry for <strong>{mouForm.bookTitle}</strong> has been recorded.
+                </p>
+                <button
+                  type="button"
+                  className="pdp-mou-submit-btn"
+                  onClick={() => setMouModalOpen(false)}
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form className="pdp-mou-form" onSubmit={handleMouSubmit}>
+                <div className="pdp-form-field">
+                  <label htmlFor="mou-full-name">Full Name *</label>
+                  <input
+                    id="mou-full-name"
+                    name="fullName"
+                    type="text"
+                    required
+                    placeholder="Enter your full name"
+                    value={mouForm.fullName}
+                    onChange={handleMouFieldChange}
+                  />
+                </div>
+
+                <div className="pdp-form-field">
+                  <label htmlFor="mou-organization">Organization / Institution Name *</label>
+                  <input
+                    id="mou-organization"
+                    name="organization"
+                    type="text"
+                    required
+                    placeholder="School, mosque, university, or organisation name"
+                    value={mouForm.organization}
+                    onChange={handleMouFieldChange}
+                  />
+                </div>
+
+                <div className="pdp-form-row">
+                  <div className="pdp-form-field">
+                    <label htmlFor="mou-email">Email Address *</label>
+                    <input
+                      id="mou-email"
+                      name="email"
+                      type="email"
+                      required
+                      placeholder="name@institution.org"
+                      value={mouForm.email}
+                      onChange={handleMouFieldChange}
+                    />
+                  </div>
+
+                  <div className="pdp-form-field">
+                    <label htmlFor="mou-contact-number">Contact Number *</label>
+                    <input
+                      id="mou-contact-number"
+                      name="contactNumber"
+                      type="tel"
+                      required
+                      placeholder="+44 / +92 ..."
+                      value={mouForm.contactNumber}
+                      onChange={handleMouFieldChange}
+                    />
+                  </div>
+                </div>
+
+                <div className="pdp-form-field">
+                  <label htmlFor="mou-book-title">Book Title</label>
+                  <input
+                    id="mou-book-title"
+                    name="bookTitle"
+                    type="text"
+                    value={mouForm.bookTitle}
+                    readOnly
+                  />
+                </div>
+
+                <div className="pdp-form-row">
+                  <div className="pdp-form-field">
+                    <label htmlFor="mou-requirement">MOU Requirements *</label>
+                    <select
+                      id="mou-requirement"
+                      name="mouRequirement"
+                      required
+                      value={mouForm.mouRequirement}
+                      onChange={handleMouFieldChange}
+                    >
+                      <option value="MOU PDF">MOU PDF</option>
+                      <option value="Printed MOU">Printed MOU</option>
+                      <option value="MOU Pages">MOU Pages</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div className="pdp-form-field">
+                    <label htmlFor="mou-quantity">Required Quantity *</label>
+                    <input
+                      id="mou-quantity"
+                      name="quantity"
+                      type="number"
+                      min="1"
+                      required
+                      placeholder="e.g. 50, 100, 500 books"
+                      value={mouForm.quantity}
+                      onChange={handleMouFieldChange}
+                    />
+                  </div>
+                </div>
+
+                <div className="pdp-form-field">
+                  <label htmlFor="mou-message">Additional Message / Requirements</label>
+                  <textarea
+                    id="mou-message"
+                    name="message"
+                    rows="4"
+                    placeholder="Estimated quantities, editions/languages needed, delivery timeline, or partnership notes..."
+                    value={mouForm.message}
+                    onChange={handleMouFieldChange}
+                  />
+                </div>
+
+                {mouError && (
+                  <p className="pdp-print-notice" role="alert">
+                    {mouError}
+                  </p>
+                )}
+
+                <div className="pdp-modal-actions">
+                  <button
+                    type="button"
+                    className="pdp-modal-cancel"
+                    onClick={() => setMouModalOpen(false)}
+                    disabled={mouSending}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="pdp-mou-submit-btn"
+                    disabled={mouSending}
+                  >
+                    {mouSending ? 'Sending...' : 'Submit Inquiry'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   )
 }

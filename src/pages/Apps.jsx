@@ -1,14 +1,54 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import imageUrlBuilder from '@sanity/image-url'
+import { client } from '../sanity/client'
 import './Apps.css'
 
-// Update these filenames to match your actual images in src/assets/images/
 import appScreenOne from '../assets/images/mockup3.webp'
 import appScreenTwo from '../assets/images/mockup2.webp'
 import appScreenThree from '../assets/images/mockup1.webp'
 import appsFeatureImg from '../assets/images/Appimagewithoutbg.webp'
 
-const SHOWCASE_APPS = [
+const builder = imageUrlBuilder(client)
+const getSanityImg = (source, fallback) => {
+  if (!source?.asset) return fallback
+  try {
+    return builder.image(source).url() || fallback
+  } catch {
+    return fallback
+  }
+}
+
+const APPS_PAGE_QUERY = `*[_type == "appsPage"][0]{
+  eyebrow,
+  title,
+  subtitle,
+  showcaseEyebrow,
+  showcaseTitle,
+  storyImage,
+  storyEyebrow,
+  storyTitle,
+  storyParagraphOne,
+  storyParagraphTwo,
+  highlightsEyebrow,
+  highlightsTitle,
+  highlights[]{
+    _key,
+    num,
+    title,
+    text
+  }
+}`
+
+const APPS_LIST_QUERY = `*[_type == "appItem"] | order(_createdAt asc){
+  _id,
+  name,
+  "slug": slug.current,
+  platform,
+  image
+}`
+
+const DEFAULT_SHOWCASE_APPS = [
   {
     slug: 'quran-project-app',
     name: 'The Quran Project App',
@@ -29,9 +69,93 @@ const SHOWCASE_APPS = [
   },
 ]
 
+const DEFAULT_WHY_USE_HIGHLIGHTS = [
+  {
+    key: 'highlight-1',
+    num: '01',
+    title: 'Offline Ready',
+    text: 'Download content once and read or reference guides anytime without needing a constant connection.',
+    stagger: '0s',
+  },
+  {
+    key: 'highlight-2',
+    num: '02',
+    title: 'Thoughtful Design',
+    text: 'Clean typography and distraction-free layouts built for comfortable everyday reading.',
+    stagger: '0.12s',
+  },
+  {
+    key: 'highlight-3',
+    num: '03',
+    title: 'Always Accessible',
+    text: 'Built to support learners across mobile and web so your study stays in sync.',
+    stagger: '0.24s',
+  },
+]
+
 export default function Apps() {
   const pageRef = useRef(null)
   const [visibleMap, setVisibleMap] = useState({})
+  const [pageData, setPageData] = useState(null)
+  const [sanityApps, setSanityApps] = useState([])
+
+  useEffect(() => {
+    let active = true
+
+    client
+      .fetch(APPS_PAGE_QUERY)
+      .then((data) => {
+        if (active && data) setPageData(data)
+      })
+      .catch((err) => {
+        console.error('SANITY APPS PAGE ERROR:', err)
+      })
+
+    client
+      .fetch(APPS_LIST_QUERY)
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setSanityApps(data)
+        }
+      })
+      .catch((err) => {
+        console.error('SANITY APPS LIST ERROR:', err)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const showcaseApps =
+    sanityApps.length > 0
+      ? sanityApps.map((app, index) => {
+          const fallback = DEFAULT_SHOWCASE_APPS[index % DEFAULT_SHOWCASE_APPS.length]
+          return {
+            slug: app.slug || fallback.slug,
+            name: app.name || fallback.name,
+            platform: app.platform || fallback.platform,
+            image: getSanityImg(app.image, fallback.image),
+          }
+        })
+      : DEFAULT_SHOWCASE_APPS
+
+  const highlights =
+    pageData?.highlights?.length > 0
+      ? pageData.highlights.map((item, idx) => {
+          const fallback =
+            DEFAULT_WHY_USE_HIGHLIGHTS[idx % DEFAULT_WHY_USE_HIGHLIGHTS.length]
+          return {
+            key: item._key || `highlight-${idx + 1}`,
+            num: item.num || String(idx + 1).padStart(2, '0'),
+            title: item.title || fallback.title,
+            text: item.text || fallback.text,
+            stagger: `${idx * 0.12}s`,
+          }
+        })
+      : DEFAULT_WHY_USE_HIGHLIGHTS
+
+  const storyImgSrc = getSanityImg(pageData?.storyImage, appsFeatureImg)
 
   useEffect(() => {
     const rootEl = pageRef.current
@@ -71,7 +195,7 @@ export default function Apps() {
     targets.forEach((el) => observer.observe(el))
 
     return () => observer.disconnect()
-  }, [])
+  }, [pageData, showcaseApps.length])
 
   const revealClass = (key) => (visibleMap[key] ? 'is-visible' : '')
 
@@ -80,13 +204,15 @@ export default function Apps() {
       {/* Section 1: Hero Banner with Folio Animations */}
       <section className="apps-hero" aria-labelledby="apps-hero-title">
         <div className="apps-hero-inner">
-          <p className="apps-eyebrow">Digital Applications</p>
+          <p className="apps-eyebrow">
+            {pageData?.eyebrow || 'Digital Applications'}
+          </p>
           <h1 id="apps-hero-title" className="apps-title">
-            Our Mobile &amp; Web Apps
+            {pageData?.title || 'Our Mobile & Web Apps'}
           </h1>
           <p className="apps-subtitle">
-            Explore our applications crafted for effortless reading, daily guidance, and deeper
-            study on the go.
+            {pageData?.subtitle ||
+              'Explore our applications crafted for effortless reading, daily guidance, and deeper study on the go.'}
           </p>
         </div>
       </section>
@@ -98,12 +224,16 @@ export default function Apps() {
             data-scroll-reveal="showcase-head"
             className={`apps-showcase-head scroll-reveal ${revealClass('showcase-head')}`}
           >
-            <span className="apps-section-eyebrow">Featured Suite</span>
-            <h2 className="apps-section-title">Select an App to Explore</h2>
+            <span className="apps-section-eyebrow">
+              {pageData?.showcaseEyebrow || 'Featured Suite'}
+            </span>
+            <h2 className="apps-section-title">
+              {pageData?.showcaseTitle || 'Select an App to Explore'}
+            </h2>
           </div>
 
           <div className="apps-phones-row">
-            {SHOWCASE_APPS.map((app, index) => (
+            {showcaseApps.map((app, index) => (
               <article
                 key={app.slug}
                 data-scroll-reveal={`phone-${index}`}
@@ -166,7 +296,7 @@ export default function Apps() {
             className={`apps-story-media scroll-reveal-left ${revealClass('story-media')}`}
           >
             <img
-              src={appsFeatureImg}
+              src={storyImgSrc}
               alt="Digital reading and study experience across devices"
               className="apps-story-img"
               loading="lazy"
@@ -177,77 +307,54 @@ export default function Apps() {
             data-scroll-reveal="story-content"
             className={`apps-story-content scroll-reveal-right ${revealClass('story-content')}`}
           >
-            <span className="apps-story-eyebrow">Built for Everyday Study</span>
+            <span className="apps-story-eyebrow">
+              {pageData?.storyEyebrow || 'Built for Everyday Study'}
+            </span>
             <h2 id="apps-story-title" className="apps-story-title">
-              Bringing Authentic Knowledge Closer to Your Daily Routine
+              {pageData?.storyTitle ||
+                'Bringing Authentic Knowledge Closer to Your Daily Routine'}
             </h2>
             <p className="apps-story-text">
-              Each application in our digital suite is designed to complement our printed editions
-              and PDF library—combining clear translations, structured study guides, and intuitive
-              navigation in a calm, readable interface.
+              {pageData?.storyParagraphOne ||
+                'Each application in our digital suite is designed to complement our printed editions and PDF library—combining clear translations, structured study guides, and intuitive navigation in a calm, readable interface.'}
             </p>
             <p className="apps-story-text">
-              Whether you are reviewing a Surah on your commute, learning step-by-step prayer
-              essentials, or preparing for pilgrimage, every tool stays completely free and easy to
-              use.
+              {pageData?.storyParagraphTwo ||
+                'Whether you are reviewing a Surah on your commute, learning step-by-step prayer essentials, or preparing for pilgrimage, every tool stays completely free and easy to use.'}
             </p>
           </div>
         </div>
       </section>
 
-      {/* Section 4: Why Use Our App (Horizontal 3-Column + PDF Library Banner) */}
+      {/* Section 4: Why Use Our App */}
       <section className="apps-highlights" aria-labelledby="why-use-app-heading">
         <div className="apps-highlights-container">
           <div
             data-scroll-reveal="highlights-head"
             className={`apps-highlights-head scroll-reveal ${revealClass('highlights-head')}`}
           >
-            <span className="apps-section-eyebrow">Key Advantages</span>
+            <span className="apps-section-eyebrow">
+              {pageData?.highlightsEyebrow || 'Key Advantages'}
+            </span>
             <h2 id="why-use-app-heading" className="apps-highlights-heading">
-              Why Use Our App
+              {pageData?.highlightsTitle || 'Why Use Our App'}
             </h2>
           </div>
 
           <div className="apps-highlights-grid">
-            <div
-              data-scroll-reveal="highlight-1"
-              className={`apps-highlight-item scroll-reveal ${revealClass('highlight-1')}`}
-              style={{ '--stagger': '0s' }}
-            >
-              <span className="apps-highlight-num">01</span>
-              <h3 className="apps-highlight-title">Offline Ready</h3>
-              <p className="apps-highlight-text">
-                Download content once and read or reference guides anytime without needing a
-                constant connection.
-              </p>
-            </div>
-
-            <div
-              data-scroll-reveal="highlight-2"
-              className={`apps-highlight-item scroll-reveal ${revealClass('highlight-2')}`}
-              style={{ '--stagger': '0.12s' }}
-            >
-              <span className="apps-highlight-num">02</span>
-              <h3 className="apps-highlight-title">Thoughtful Design</h3>
-              <p className="apps-highlight-text">
-                Clean typography and distraction-free layouts built for comfortable everyday
-                reading.
-              </p>
-            </div>
-
-            <div
-              data-scroll-reveal="highlight-3"
-              className={`apps-highlight-item scroll-reveal ${revealClass('highlight-3')}`}
-              style={{ '--stagger': '0.24s' }}
-            >
-              <span className="apps-highlight-num">03</span>
-              <h3 className="apps-highlight-title">Always Accessible</h3>
-              <p className="apps-highlight-text">
-                Built to support learners across mobile and web so your study stays in sync.
-              </p>
-            </div>
+            {highlights.map((item) => (
+              <div
+                key={item.key}
+                data-scroll-reveal={item.key}
+                className={`apps-highlight-item scroll-reveal ${revealClass(item.key)}`}
+                style={{ '--stagger': item.stagger }}
+              >
+                <span className="apps-highlight-num">{item.num}</span>
+                <h3 className="apps-highlight-title">{item.title}</h3>
+                <p className="apps-highlight-text">{item.text}</p>
+              </div>
+            ))}
           </div>
-
         </div>
       </section>
     </main>
